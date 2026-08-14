@@ -1,0 +1,380 @@
+import 'server-only';
+import { apiFetch } from './api';
+
+/** Clinic operating timezone. All wall-clock placement is computed in this zone. */
+const TZ = 'Asia/Jerusalem';
+const DAY_MS = 86_400_000;
+const HEBREW_DOW = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+/** Statuses that should never appear on the calendar or active counters. */
+const CANCELLED_STATUSES = new Set(['cancelled_by_patient', 'cancelled_by_admin']);
+
+// --- Raw API shapes (subset of the fields the admin UI needs) ----------------
+
+export interface ApiAppointment {
+  id: string;
+  patientId: string;
+  practitionerId: string;
+  treatmentTypeId: string;
+  startAt: string;
+  endAt: string;
+  status: string;
+  source: string;
+}
+
+export interface ApiTreatmentType {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  calendarColor?: string;
+}
+
+export interface ApiPractitioner {
+  id: string;
+  displayName: string;
+}
+
+export interface ApiPatient {
+  id: string;
+  firstName?: string;
+  lastName?: string;
+  phone: string;
+  email?: string;
+}
+
+// --- Low-level fetchers ------------------------------------------------------
+
+export function listAppointments(
+  token: string,
+  params?: { from?: string; to?: string },
+): Promise<ApiAppointment[]> {
+  const query = new URLSearchParams();
+  if (params?.from) query.set('from', params.from);
+  if (params?.to) query.set('to', params.to);
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  return apiFetch<ApiAppointment[]>(`/admin/appointments${suffix}`, { token });
+}
+
+export function listTreatmentTypes(token: string): Promise<ApiTreatmentType[]> {
+  return apiFetch<ApiTreatmentType[]>('/admin/treatment-types', { token });
+}
+
+export function listPractitioners(token: string): Promise<ApiPractitioner[]> {
+  return apiFetch<ApiPractitioner[]>('/admin/practitioners', { token });
+}
+
+export function listPatients(token: string): Promise<ApiPatient[]> {
+  return apiFetch<ApiPatient[]>('/admin/patients', { token });
+}
+
+// --- Timezone helpers --------------------------------------------------------
+
+interface ZonedParts {
+  year: number;
+  month: number;
+  day: number;
+  dow: number;
+  hour: number;
+  minute: number;
+}
+
+function zoned(date: Date): ZonedParts {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ,
+    weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return {
+    year: Number(get('year')),
+    month: Number(get('month')),
+    day: Number(get('day')),
+    dow: WEEKDAY_INDEX[get('weekday')] ?? 0,
+    hour: Number(get('hour')),
+    minute: Number(get('minute')),
+  };
+}
+
+function pad(value: number): string {
+  return value.toString().padStart(2, '0');
+}
+
+function timeLabel(iso: string): string {
+  const z = zoned(new Date(iso));
+  return `${pad(z.hour)}:${pad(z.minute)}`;
+}
+
+function dateLabel(iso: string): string {
+  const z = zoned(new Date(iso));
+  return `${pad(z.day)}.${pad(z.month)}.${z.year}`;
+}
+
+function ymd(z: { year: number; month: number; day: number }): string {
+  return `${z.year}-${pad(z.month)}-${pad(z.day)}`;
+}
+
+// --- Enrichment --------------------------------------------------------------
+
+export interface EnrichedAppointment {
+  id: string;
+  patientName: string;
+  treatmentName: string;
+  durationMinutes: number;
+  color?: string;
+  startAt: string;
+  endAt: string;
+  status: string;
+  timeLabel: string;
+}
+
+function patientName(patient: ApiPatient | undefined): string {
+  if (!patient) return 'מטופל/ת';
+  const full = [patient.firstName, patient.lastName].filter(Boolean).join(' ').trim();
+  return full || patient.phone || 'מטופל/ת';
+}
+
+function enrich(
+  appt: ApiAppointment,
+  treatments: Map<string, ApiTreatmentType>,
+  patients: Map<string, ApiPatient>,
+): EnrichedAppointment {
+  const treatment = treatments.get(appt.treatmentTypeId);
+  return {
+    id: appt.id,
+    patientName: patientName(patients.get(appt.patientId)),
+    treatmentName: treatment?.name ?? 'טיפול',
+    durationMinutes: treatment?.durationMinutes ?? 0,
+    color: treatment?.calendarColor,
+    startAt: appt.startAt,
+    endAt: appt.endAt,
+    status: appt.status,
+    timeLabel: timeLabel(appt.startAt),
+  };
+}
+
+async function referenceData(token: string): Promise<{
+  treatments: Map<string, ApiTreatmentType>;
+  patients: Map<string, ApiPatient>;
+}> {
+  const [treatmentList, patientList] = await Promise.all([
+    listTreatmentTypes(token),
+    listPatients(token),
+  ]);
+  return {
+    treatments: new Map(treatmentList.map((t) => [t.id, t])),
+    patients: new Map(patientList.map((p) => [p.id, p])),
+  };
+}
+
+// --- Calendar week -----------------------------------------------------------
+
+export interface CalendarDay {
+  label: string;
+  num: number;
+  today: boolean;
+  closed: boolean;
+}
+
+export interface PlacedAppointment extends EnrichedAppointment {
+  /** Column index into the returned `days` array (0..5). */
+  col: number;
+  /** Row index into the returned `hours` array. */
+  row: number;
+}
+
+export interface CalendarWeek {
+  rangeLabel: string;
+  prevWeek: string;
+  nextWeek: string;
+  days: CalendarDay[];
+  hours: string[];
+  appointments: PlacedAppointment[];
+}
+
+const BUSINESS_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+
+/** Sunday (UTC-noon anchored) of the week containing `weekParam` or today. */
+function weekSundayMs(weekParam?: string): number {
+  if (weekParam && /^\d{4}-\d{2}-\d{2}$/.test(weekParam)) {
+    const [y, m, d] = weekParam.split('-').map(Number);
+    return Date.UTC(y, m - 1, d, 12);
+  }
+  const now = zoned(new Date());
+  const todayAnchor = Date.UTC(now.year, now.month - 1, now.day, 12);
+  return todayAnchor - now.dow * DAY_MS;
+}
+
+export async function getCalendarWeek(token: string, weekParam?: string): Promise<CalendarWeek> {
+  const sundayMs = weekSundayMs(weekParam);
+  const today = zoned(new Date());
+  const todayKey = ymd(today);
+
+  const days: CalendarDay[] = [];
+  const dayKeys: string[] = [];
+  for (let i = 0; i < 6; i += 1) {
+    const dz = zoned(new Date(sundayMs + i * DAY_MS));
+    const key = ymd(dz);
+    dayKeys.push(key);
+    days.push({
+      label: HEBREW_DOW[i],
+      num: dz.day,
+      today: key === todayKey,
+      closed: i === 5, // Friday: clinic closed in the demo schedule
+    });
+  }
+
+  const from = new Date(sundayMs - DAY_MS).toISOString();
+  const to = new Date(sundayMs + 7 * DAY_MS).toISOString();
+  const [appointments, refs] = await Promise.all([
+    listAppointments(token, { from, to }),
+    referenceData(token),
+  ]);
+
+  const hours = BUSINESS_HOURS.map((h) => `${pad(h)}:00`);
+  const placed: PlacedAppointment[] = [];
+  for (const appt of appointments) {
+    if (CANCELLED_STATUSES.has(appt.status)) continue;
+    const z = zoned(new Date(appt.startAt));
+    const col = dayKeys.indexOf(ymd(z));
+    if (col === -1) continue;
+    const row = BUSINESS_HOURS.indexOf(z.hour);
+    if (row === -1) continue;
+    placed.push({ ...enrich(appt, refs.treatments, refs.patients), col, row });
+  }
+
+  const first = days[0];
+  const last = days[days.length - 1];
+  const rangeLabel = `${first.num}.${zoned(new Date(sundayMs)).month} – ${last.num}.${
+    zoned(new Date(sundayMs + 5 * DAY_MS)).month
+  }`;
+
+  return {
+    rangeLabel,
+    prevWeek: ymd(zoned(new Date(sundayMs - 7 * DAY_MS))),
+    nextWeek: ymd(zoned(new Date(sundayMs + 7 * DAY_MS))),
+    days,
+    hours,
+    appointments: placed,
+  };
+}
+
+// --- Dashboard ---------------------------------------------------------------
+
+export interface DashboardData {
+  todayCount: number;
+  weekCount: number;
+  freeHint: number;
+  next: EnrichedAppointment | null;
+  needsAttention: EnrichedAppointment[];
+  recentCancellations: EnrichedAppointment[];
+  todayLabel: string;
+}
+
+export async function getDashboardData(token: string): Promise<DashboardData> {
+  const sundayMs = weekSundayMs();
+  const from = new Date(sundayMs - DAY_MS).toISOString();
+  const to = new Date(sundayMs + 7 * DAY_MS).toISOString();
+  const [appointments, refs] = await Promise.all([
+    listAppointments(token, { from, to }),
+    referenceData(token),
+  ]);
+
+  const today = zoned(new Date());
+  const todayKey = ymd(today);
+  const nowMs = Date.now();
+
+  const enriched = appointments.map((a) => ({
+    raw: a,
+    view: enrich(a, refs.treatments, refs.patients),
+  }));
+  const active = enriched.filter((e) => !CANCELLED_STATUSES.has(e.raw.status));
+
+  const todayCount = active.filter((e) => ymd(zoned(new Date(e.raw.startAt))) === todayKey).length;
+  const weekCount = active.length;
+
+  const upcoming = active
+    .filter((e) => new Date(e.raw.startAt).getTime() >= nowMs)
+    .sort((a, b) => a.raw.startAt.localeCompare(b.raw.startAt));
+  const next = upcoming[0]?.view ?? null;
+
+  const needsAttention = active
+    .filter((e) => e.raw.status === 'pending' || e.raw.status === 'awaiting_confirmation')
+    .sort((a, b) => a.raw.startAt.localeCompare(b.raw.startAt))
+    .map((e) => e.view);
+
+  const recentCancellations = enriched
+    .filter((e) => CANCELLED_STATUSES.has(e.raw.status))
+    .sort((a, b) => b.raw.startAt.localeCompare(a.raw.startAt))
+    .slice(0, 3)
+    .map((e) => e.view);
+
+  const todayLabel = `${HEBREW_DOW[today.dow]}, ${today.day}.${today.month}.${today.year}`;
+
+  return {
+    todayCount,
+    weekCount,
+    freeHint: Math.max(0, 6 - todayCount),
+    next,
+    needsAttention,
+    recentCancellations,
+    todayLabel,
+  };
+}
+
+// --- Patients roster ---------------------------------------------------------
+
+export interface PatientRow {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  visits: number;
+  lastVisitLabel: string;
+}
+
+export async function getPatientsRoster(token: string): Promise<PatientRow[]> {
+  const [patients, appointments] = await Promise.all([
+    listPatients(token),
+    listAppointments(token),
+  ]);
+
+  const nowMs = Date.now();
+  const stats = new Map<string, { visits: number; last?: string }>();
+  for (const appt of appointments) {
+    if (CANCELLED_STATUSES.has(appt.status)) continue;
+    const entry = stats.get(appt.patientId) ?? { visits: 0 };
+    entry.visits += 1;
+    if (new Date(appt.startAt).getTime() <= nowMs && (!entry.last || appt.startAt > entry.last)) {
+      entry.last = appt.startAt;
+    }
+    stats.set(appt.patientId, entry);
+  }
+
+  return patients
+    .map((p) => {
+      const entry = stats.get(p.id);
+      return {
+        id: p.id,
+        name: patientName(p),
+        phone: p.phone,
+        email: p.email,
+        visits: entry?.visits ?? 0,
+        lastVisitLabel: entry?.last ? dateLabel(entry.last) : '—',
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'he'));
+}

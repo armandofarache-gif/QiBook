@@ -1,0 +1,14 @@
+{
+  "common": {
+    "appName": "QiBook",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "loading": "Loading...",
+    "error": "Something went wrong"
+  },
+  "health": {
+    "ok": "Service is healthy"
+  }
+}

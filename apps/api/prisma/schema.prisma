@@ -1,0 +1,606 @@
+// QiBook database schema (PostgreSQL). Phase 3 introduces persistence for the
+// authentication domain (migrated from in-memory) and the clinic-configuration
+// domain (treatment types, locations, working hours, blocked time, holidays,
+// clinic settings). See DECISIONS.md (ADR-0003, ADR-0011).
+//
+// Conventions:
+// - Instant timestamps are stored in UTC (`DateTime`).
+// - Wall-clock times of day (weekly hours, breaks, custom hours) are stored as
+//   `"HH:mm"` strings, independent of any date/timezone.
+// - Calendar-only values (holiday dates) use `@db.Date`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Authentication domain
+// ---------------------------------------------------------------------------
+
+enum Role {
+  patient
+  admin
+  staff
+  super_admin
+}
+
+enum AccountStatus {
+  active
+  pending_profile
+  disabled
+}
+
+model User {
+  id                  String        @id @default(uuid())
+  phone               String?       @unique
+  email               String?       @unique
+  firstName           String?       @map("first_name")
+  lastName            String?       @map("last_name")
+  language            String        @default("he")
+  status              AccountStatus @default(pending_profile)
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+  lastLoginAt         DateTime?     @map("last_login_at")
+  deletionRequestedAt DateTime?     @map("deletion_requested_at")
+  deletedAt           DateTime?     @map("deleted_at")
+
+  roles           UserRole[]
+  adminCredential AdminCredential?
+  devices         Device[]
+  sessions        Session[]
+  practitioner    Practitioner?
+
+  @@map("users")
+}
+
+model UserRole {
+  userId String @map("user_id")
+  role   Role
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@map("user_roles")
+}
+
+model AdminCredential {
+  userId         String    @id @map("user_id")
+  passwordHash   String    @map("password_hash")
+  mfaSecret      String?   @map("mfa_secret")
+  mfaEnabledAt   DateTime? @map("mfa_enabled_at")
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until")
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_credentials")
+}
+
+model OtpChallenge {
+  id          String    @id @default(uuid())
+  phone       String
+  codeHash    String    @map("code_hash")
+  expiresAt   DateTime  @map("expires_at")
+  attempts    Int       @default(0)
+  maxAttempts Int       @map("max_attempts")
+  consumedAt  DateTime? @map("consumed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([phone, createdAt])
+  @@map("otp_challenges")
+}
+
+model Device {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  fingerprint String
+  label       String
+  userAgent   String?   @map("user_agent")
+  firstSeenAt DateTime  @default(now()) @map("first_seen_at")
+  lastSeenAt  DateTime  @default(now()) @map("last_seen_at")
+  revokedAt   DateTime? @map("revoked_at")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions    Session[]
+
+  @@unique([userId, fingerprint])
+  @@map("devices")
+}
+
+model Session {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  deviceId     String    @map("device_id")
+  tokenHash    String    @unique @map("token_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  lastSeenAt   DateTime  @default(now()) @map("last_seen_at")
+  expiresAt    DateTime  @map("expires_at")
+  revokedAt    DateTime? @map("revoked_at")
+  mfaSatisfied Boolean   @default(false) @map("mfa_satisfied")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device       Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ---------------------------------------------------------------------------
+// Clinic-configuration domain
+// ---------------------------------------------------------------------------
+
+model ClinicLocation {
+  id            String   @id @default(uuid())
+  name          String
+  address       String?
+  navigationUrl String?  @map("navigation_url")
+  phone         String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  treatmentTypes    TreatmentType[]
+  availabilityRules AvailabilityRule[]
+
+  @@map("clinic_locations")
+}
+
+model Practitioner {
+  id          String   @id @default(uuid())
+  userId      String?  @unique @map("user_id")
+  displayName String   @map("display_name")
+  timezone    String   @default("Asia/Jerusalem")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  availabilityRules AvailabilityRule[]
+  blockedPeriods    BlockedPeriod[]
+
+  @@map("practitioners")
+}
+
+model TreatmentType {
+  id                     String          @id @default(uuid())
+  name                   String
+  description            String?
+  durationMinutes        Int             @map("duration_minutes")
+  bufferBeforeMinutes    Int             @default(0) @map("buffer_before_minutes")
+  bufferAfterMinutes     Int             @default(0) @map("buffer_after_minutes")
+  price                  Decimal?        @db.Decimal(10, 2)
+  currency               String?
+  active                 Boolean         @default(true)
+  bookableOnline         Boolean         @default(true) @map("bookable_online")
+  requiresManualApproval Boolean         @default(false) @map("requires_manual_approval")
+  newPatientsOnly        Boolean         @default(false) @map("new_patients_only")
+  returningPatientsOnly  Boolean         @default(false) @map("returning_patients_only")
+  calendarColor          String?         @map("calendar_color")
+  maxDailyCapacity       Int?            @map("max_daily_capacity")
+  locationId             String?         @map("location_id")
+  createdAt              DateTime        @default(now()) @map("created_at")
+  updatedAt              DateTime        @updatedAt @map("updated_at")
+  deletedAt              DateTime?       @map("deleted_at")
+  location               ClinicLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  @@index([active])
+  @@map("treatment_types")
+}
+
+model AvailabilityRule {
+  id             String    @id @default(uuid())
+  practitionerId String    @map("practitioner_id")
+  dayOfWeek      Int       @map("day_of_week") // 0 = Sunday .. 6 = Saturday
+  startTime      String    @map("start_time") // "HH:mm" wall-clock
+  endTime        String    @map("end_time") // "HH:mm" wall-clock
+  locationId     String?   @map("location_id")
+  maxConcurrent  Int       @default(1) @map("max_concurrent")
+  effectiveFrom  DateTime? @map("effective_from") @db.Date
+  effectiveTo    DateTime? @map("effective_to") @db.Date
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  practitioner Practitioner        @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  location     ClinicLocation?     @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  breaks       AvailabilityBreak[]
+
+  @@index([practitionerId, dayOfWeek])
+  @@map("availability_rules")
+}
+
+model AvailabilityBreak {
+  id                 String           @id @default(uuid())
+  availabilityRuleId String           @map("availability_rule_id")
+  startTime          String           @map("start_time") // "HH:mm"
+  endTime            String           @map("end_time") // "HH:mm"
+  rule               AvailabilityRule @relation(fields: [availabilityRuleId], references: [id], onDelete: Cascade)
+
+  @@map("availability_breaks")
+}
+
+// One-time deviations from the weekly schedule (spec §8.3): opening normally
+// closed time, special hours, or closing an otherwise-open day.
+model AvailabilityException {
+  id             String   @id @default(uuid())
+  practitionerId String   @map("practitioner_id")
+  date           DateTime @db.Date
+  isOpen         Boolean  @map("is_open")
+  startTime      String?  @map("start_time") // "HH:mm" when isOpen
+  endTime        String?  @map("end_time") // "HH:mm" when isOpen
+  locationId     String?  @map("location_id")
+  reason         String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@unique([practitionerId, date])
+  @@map("availability_exceptions")
+}
+
+enum BlockedPeriodCategory {
+  vacation
+  illness
+  study
+  personal
+  holiday
+  other
+}
+
+model BlockedPeriod {
+  id             String                @id @default(uuid())
+  practitionerId String                @map("practitioner_id")
+  title          String
+  startAt        DateTime              @map("start_at")
+  endAt          DateTime              @map("end_at")
+  category       BlockedPeriodCategory @default(other)
+  internalReason String?               @map("internal_reason")
+  publicReason   String?               @map("public_reason")
+  recurrenceRule String?               @map("recurrence_rule")
+  createdById    String?               @map("created_by")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  practitioner   Practitioner          @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+
+  @@index([practitionerId, startAt, endAt])
+  @@map("blocked_periods")
+}
+
+enum HolidayBehavior {
+  open_as_usual
+  closed
+  special_hours
+  not_configured
+}
+
+model Holiday {
+  id              String          @id @default(uuid())
+  date            DateTime        @db.Date
+  hebrewDate      String?         @map("hebrew_date")
+  nameHe          String          @map("name_he")
+  nameEn          String?         @map("name_en")
+  type            String
+  source          String          @default("builtin")
+  defaultBehavior HolidayBehavior @default(not_configured) @map("default_behavior")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  setting ClinicHolidaySetting?
+
+  @@unique([date, nameHe])
+  @@index([date])
+  @@map("holidays")
+}
+
+model ClinicHolidaySetting {
+  id              String          @id @default(uuid())
+  holidayId       String          @unique @map("holiday_id")
+  status          HolidayBehavior @default(not_configured)
+  customStartTime String?         @map("custom_start_time") // "HH:mm"
+  customEndTime   String?         @map("custom_end_time") // "HH:mm"
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  holiday         Holiday         @relation(fields: [holidayId], references: [id], onDelete: Cascade)
+
+  @@map("clinic_holiday_settings")
+}
+
+// Singleton row holding clinic-wide details and policies (spec §17.4).
+model ClinicSettings {
+  id                    String   @id @default(uuid())
+  name                  String   @default("")
+  address               String?
+  phone                 String?
+  navigationUrl         String?  @map("navigation_url")
+  logoUrl               String?  @map("logo_url")
+  timezone              String   @default("Asia/Jerusalem")
+  defaultLanguage       String   @default("he") @map("default_language")
+  cancellationPolicy    String?  @map("cancellation_policy")
+  // Booking policy (spec §10-§12).
+  minBookingLeadMinutes Int      @default(120) @map("min_booking_lead_minutes")
+  maxAdvanceDays        Int      @default(60) @map("max_advance_days")
+  minCancelHours        Int      @default(24) @map("min_cancel_hours")
+  minRescheduleHours    Int      @default(24) @map("min_reschedule_hours")
+  slotIntervalMinutes   Int      @default(15) @map("slot_interval_minutes")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  @@map("clinic_settings")
+}
+
+// ---------------------------------------------------------------------------
+// Appointment domain (Phase 4)
+// ---------------------------------------------------------------------------
+
+enum AppointmentStatus {
+  pending
+  confirmed
+  awaiting_confirmation
+  rescheduled
+  cancelled_by_patient
+  cancelled_by_admin
+  completed
+  no_show
+}
+
+enum AppointmentSource {
+  patient_app
+  admin
+  waiting_list
+  import
+}
+
+model Appointment {
+  id                      String            @id @default(uuid())
+  patientId               String            @map("patient_id")
+  practitionerId          String            @map("practitioner_id")
+  treatmentTypeId         String            @map("treatment_type_id")
+  locationId              String?           @map("location_id")
+  startAt                 DateTime          @map("start_at")
+  endAt                   DateTime          @map("end_at")
+  // Blocking window (start/end extended by treatment buffers) used for overlap
+  // detection and the GiST exclusion constraint (see migration).
+  blockStartAt            DateTime          @map("block_start_at")
+  blockEndAt              DateTime          @map("block_end_at")
+  timezone                String            @default("Asia/Jerusalem")
+  status                  AppointmentStatus @default(pending)
+  source                  AppointmentSource @default(patient_app)
+  createdById             String?           @map("created_by")
+  operationalNote         String?           @map("operational_note")
+  cancellationReasonCode  String?           @map("cancellation_reason_code")
+  cancellationReason      String?           @map("cancellation_reason")
+  externalCalendarEventId String?           @map("external_calendar_event_id")
+  attendanceConfirmedAt   DateTime?         @map("attendance_confirmed_at")
+  previousStartAt         DateTime?         @map("previous_start_at")
+  previousEndAt           DateTime?         @map("previous_end_at")
+  createdAt               DateTime          @default(now()) @map("created_at")
+  updatedAt               DateTime          @updatedAt @map("updated_at")
+  cancelledAt             DateTime?         @map("cancelled_at")
+
+  history AppointmentHistory[]
+
+  @@index([practitionerId, startAt])
+  @@index([patientId, startAt])
+  @@index([status])
+  @@map("appointments")
+}
+
+model AppointmentHistory {
+  id            String      @id @default(uuid())
+  appointmentId String      @map("appointment_id")
+  action        String
+  oldValues     Json?       @map("old_values")
+  newValues     Json?       @map("new_values")
+  performedById String?     @map("performed_by")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@map("appointment_history")
+}
+
+// Stores results of idempotent mutating requests (spec §27) for a limited
+// period so retries return the original outcome instead of duplicating work.
+model IdempotencyKey {
+  id           String   @id @default(uuid())
+  key          String
+  userId       String   @map("user_id")
+  method       String
+  path         String
+  requestHash  String   @map("request_hash")
+  statusCode   Int      @map("status_code")
+  responseBody Json     @map("response_body")
+  createdAt    DateTime @default(now()) @map("created_at")
+  expiresAt    DateTime @map("expires_at")
+
+  @@unique([key, userId, method, path])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+// ---------------------------------------------------------------------------
+// Patient profile & consents (Phase 5)
+// ---------------------------------------------------------------------------
+
+enum ConsentType {
+  terms
+  privacy_policy
+  whatsapp_service
+  push
+  service_email
+  marketing
+}
+
+enum ConsentStatus {
+  granted
+  withdrawn
+}
+
+// Append-only consent log (spec §21). The current state for a (user, type) is
+// the most recent row; withdrawal is recorded as a new `withdrawn` row rather
+// than mutating history.
+model Consent {
+  id              String        @id @default(uuid())
+  userId          String        @map("user_id")
+  type            ConsentType
+  status          ConsentStatus
+  documentVersion String?       @map("document_version")
+  source          String
+  ip              String?
+  userAgent       String?       @map("user_agent")
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  @@index([userId, type, createdAt])
+  @@map("consents")
+}
+
+// ---------------------------------------------------------------------------
+// Waiting list (Phase 5 backend, spec §13)
+// ---------------------------------------------------------------------------
+
+enum WaitingListStatus {
+  active
+  fulfilled
+  cancelled
+}
+
+enum WaitingOfferStatus {
+  pending
+  accepted
+  declined
+  expired
+}
+
+// A patient's standing request for an earlier/matching slot. `daysOfWeek` and
+// `timeRanges` are preferences; an empty set means "any".
+model WaitingListEntry {
+  id              String            @id @default(uuid())
+  patientId       String            @map("patient_id")
+  treatmentTypeId String            @map("treatment_type_id")
+  practitionerId  String?           @map("practitioner_id")
+  dateFrom        DateTime          @map("date_from") @db.Date
+  dateTo          DateTime          @map("date_to") @db.Date
+  daysOfWeek      Int[]             @map("days_of_week")
+  timeRanges      Json              @map("time_ranges")
+  status          WaitingListStatus @default(active)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  fulfilledAt     DateTime?         @map("fulfilled_at")
+  cancelledAt     DateTime?         @map("cancelled_at")
+
+  offers WaitingListOffer[]
+
+  @@index([patientId, status])
+  @@index([treatmentTypeId, status])
+  @@map("waiting_list_entries")
+}
+
+// A time-limited offer of a freed slot to a waiting patient. First accepted wins;
+// the rest expire.
+model WaitingListOffer {
+  id              String             @id @default(uuid())
+  entryId         String             @map("entry_id")
+  patientId       String             @map("patient_id")
+  practitionerId  String             @map("practitioner_id")
+  treatmentTypeId String             @map("treatment_type_id")
+  startAt         DateTime           @map("start_at")
+  endAt           DateTime           @map("end_at")
+  status          WaitingOfferStatus @default(pending)
+  expiresAt       DateTime           @map("expires_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+  respondedAt     DateTime?          @map("responded_at")
+  appointmentId   String?            @map("appointment_id")
+
+  entry WaitingListEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, status])
+  @@index([status, expiresAt])
+  @@map("waiting_list_offers")
+}
+
+// ---------------------------------------------------------------------------
+// Legal documents (spec §21) — versioned terms/privacy that consents reference
+// ---------------------------------------------------------------------------
+
+enum LegalDocumentType {
+  terms
+  privacy_policy
+}
+
+enum LegalDocumentStatus {
+  draft
+  published
+  archived
+}
+
+// A versioned, localized legal document. The default locale is Hebrew ("he").
+// Publishing a version archives the previously published one for the same
+// (type, locale). `version` is unique within a (type, locale).
+model LegalDocument {
+  id            String              @id @default(uuid())
+  type          LegalDocumentType
+  locale        String              @default("he")
+  version       String
+  title         String
+  body          String              @db.Text
+  contentFormat String              @default("markdown") @map("content_format")
+  status        LegalDocumentStatus @default(draft)
+  publishedAt   DateTime?           @map("published_at")
+  effectiveAt   DateTime?           @map("effective_at")
+  createdAt     DateTime            @default(now()) @map("created_at")
+  updatedAt     DateTime            @updatedAt @map("updated_at")
+
+  @@unique([type, locale, version])
+  @@index([type, locale, status])
+  @@map("legal_documents")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications (spec §26) — outbox of transactional messages across channels
+// ---------------------------------------------------------------------------
+
+enum NotificationChannel {
+  whatsapp
+  email
+  push
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  failed
+  skipped
+}
+
+enum NotificationType {
+  appointment_confirmation
+  appointment_cancelled
+  appointment_rescheduled
+  waiting_list_offer
+}
+
+// A single outbound message. Rows are an append-only outbox: created `pending`
+// (or `skipped` when the recipient has not consented to the channel), then
+// dispatched to `sent`/`failed` by the background worker. A messaging failure
+// must never affect the underlying appointment (THREAT_MODEL §safety).
+model Notification {
+  id          String              @id @default(uuid())
+  userId      String              @map("user_id")
+  channel     NotificationChannel
+  type        NotificationType
+  status      NotificationStatus  @default(pending)
+  locale      String              @default("he")
+  recipient   String
+  subject     String?
+  body        String              @db.Text
+  data        Json?
+  relatedType String?             @map("related_type")
+  relatedId   String?             @map("related_id")
+  error       String?
+  attempts    Int                 @default(0)
+  sentAt      DateTime?           @map("sent_at")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("notifications")
+}

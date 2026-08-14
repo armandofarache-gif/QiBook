@@ -1,0 +1,3068 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/otp/request": {
+      "post": {
+        "operationId": "OtpController_request",
+        "summary": "Request a one-time login code for a patient phone number.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/otp/verify": {
+      "post": {
+        "operationId": "OtpController_verify",
+        "summary": "Verify a one-time code and issue a session.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/admin/login": {
+      "post": {
+        "operationId": "AdminAuthController_login",
+        "summary": "Admin password login (step 1 of 2); returns an MFA challenge.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/admin/mfa/enroll": {
+      "post": {
+        "operationId": "AdminAuthController_enroll",
+        "summary": "Enroll an authenticator during first login using the MFA challenge.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaEnrollDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/admin/mfa/verify": {
+      "post": {
+        "operationId": "AdminAuthController_verify",
+        "summary": "Verify the TOTP code (step 2 of 2) and issue an admin session.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaVerifyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "SessionController_me",
+        "summary": "Return the authenticated user and current session.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/sessions": {
+      "get": {
+        "operationId": "SessionController_listSessions",
+        "summary": "List active sessions for the current user.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/sessions/{id}": {
+      "delete": {
+        "operationId": "SessionController_revokeSession",
+        "summary": "Revoke a specific session.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/sessions/revoke-all": {
+      "post": {
+        "operationId": "SessionController_revokeAll",
+        "summary": "Revoke all other sessions, keeping the current one.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/devices": {
+      "get": {
+        "operationId": "SessionController_listDevices",
+        "summary": "List known devices for the current user.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/devices/{id}": {
+      "delete": {
+        "operationId": "SessionController_revokeDevice",
+        "summary": "Revoke a device and all of its sessions.",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/auth/session": {
+      "delete": {
+        "operationId": "SessionController_logout",
+        "summary": "Log out the current session.",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/treatment-types": {
+      "get": {
+        "operationId": "TreatmentTypeController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "treatment-types"
+        ]
+      }
+    },
+    "/admin/treatment-types": {
+      "get": {
+        "operationId": "AdminTreatmentTypeController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-treatment-types"
+        ]
+      },
+      "post": {
+        "operationId": "AdminTreatmentTypeController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTreatmentTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-treatment-types"
+        ]
+      }
+    },
+    "/admin/treatment-types/{id}": {
+      "get": {
+        "operationId": "AdminTreatmentTypeController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-treatment-types"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminTreatmentTypeController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTreatmentTypeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-treatment-types"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminTreatmentTypeController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-treatment-types"
+        ]
+      }
+    },
+    "/locations": {
+      "get": {
+        "operationId": "LocationController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "locations"
+        ]
+      }
+    },
+    "/admin/locations": {
+      "get": {
+        "operationId": "AdminLocationController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-locations"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLocationController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-locations"
+        ]
+      }
+    },
+    "/admin/locations/{id}": {
+      "get": {
+        "operationId": "AdminLocationController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-locations"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminLocationController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-locations"
+        ]
+      }
+    },
+    "/practitioners": {
+      "get": {
+        "operationId": "PractitionerController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "practitioners"
+        ]
+      }
+    },
+    "/admin/practitioners": {
+      "get": {
+        "operationId": "AdminPractitionerController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-practitioners"
+        ]
+      },
+      "post": {
+        "operationId": "AdminPractitionerController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePractitionerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-practitioners"
+        ]
+      }
+    },
+    "/admin/practitioners/{id}": {
+      "get": {
+        "operationId": "AdminPractitionerController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-practitioners"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminPractitionerController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePractitionerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-practitioners"
+        ]
+      }
+    },
+    "/admin/practitioners/{practitionerId}/availability-rules": {
+      "get": {
+        "operationId": "AvailabilityController_listRules",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      },
+      "post": {
+        "operationId": "AvailabilityController_createRule",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAvailabilityRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      }
+    },
+    "/admin/practitioners/{practitionerId}/availability-rules/{id}": {
+      "patch": {
+        "operationId": "AvailabilityController_updateRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAvailabilityRuleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      },
+      "delete": {
+        "operationId": "AvailabilityController_removeRule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      }
+    },
+    "/admin/practitioners/{practitionerId}/availability-exceptions": {
+      "get": {
+        "operationId": "AvailabilityController_listExceptions",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      },
+      "post": {
+        "operationId": "AvailabilityController_upsertException",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertExceptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      }
+    },
+    "/admin/practitioners/{practitionerId}/availability-exceptions/{id}": {
+      "delete": {
+        "operationId": "AvailabilityController_removeException",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-availability"
+        ]
+      }
+    },
+    "/admin/practitioners/{practitionerId}/blocked-periods": {
+      "get": {
+        "operationId": "BlockedPeriodController_list",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-blocked-periods"
+        ]
+      },
+      "post": {
+        "operationId": "BlockedPeriodController_create",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBlockedPeriodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-blocked-periods"
+        ]
+      }
+    },
+    "/admin/practitioners/{practitionerId}/blocked-periods/{id}": {
+      "patch": {
+        "operationId": "BlockedPeriodController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBlockedPeriodDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-blocked-periods"
+        ]
+      },
+      "delete": {
+        "operationId": "BlockedPeriodController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-blocked-periods"
+        ]
+      }
+    },
+    "/holidays": {
+      "get": {
+        "operationId": "HolidayController_list",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "holidays"
+        ]
+      }
+    },
+    "/admin/holidays": {
+      "get": {
+        "operationId": "AdminHolidayController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-holidays"
+        ]
+      }
+    },
+    "/admin/holidays/{id}/behavior": {
+      "put": {
+        "operationId": "AdminHolidayController_setBehavior",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetHolidayBehaviorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-holidays"
+        ]
+      }
+    },
+    "/clinic-settings": {
+      "get": {
+        "operationId": "ClinicSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "clinic-settings"
+        ]
+      }
+    },
+    "/admin/clinic-settings": {
+      "get": {
+        "operationId": "AdminClinicSettingsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-clinic-settings"
+        ]
+      },
+      "patch": {
+        "operationId": "AdminClinicSettingsController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClinicSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-clinic-settings"
+        ]
+      }
+    },
+    "/availability": {
+      "get": {
+        "operationId": "AvailabilityController_slots",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "treatmentTypeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Local start date (YYYY-MM-DD).",
+            "schema": {
+              "example": "2026-08-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Local end date (YYYY-MM-DD).",
+            "schema": {
+              "example": "2026-08-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "availability"
+        ]
+      }
+    },
+    "/availability/dates": {
+      "get": {
+        "operationId": "AvailabilityController_dates",
+        "parameters": [
+          {
+            "name": "practitionerId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "treatmentTypeId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "Local start date (YYYY-MM-DD).",
+            "schema": {
+              "example": "2026-08-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Local end date (YYYY-MM-DD).",
+            "schema": {
+              "example": "2026-08-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "availability"
+        ]
+      }
+    },
+    "/appointments": {
+      "post": {
+        "operationId": "AppointmentsController_book",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      },
+      "get": {
+        "operationId": "AppointmentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/appointments/{id}": {
+      "get": {
+        "operationId": "AppointmentsController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/appointments/{id}/reschedule": {
+      "post": {
+        "operationId": "AppointmentsController_reschedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "AppointmentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "appointments"
+        ]
+      }
+    },
+    "/admin/appointments": {
+      "post": {
+        "operationId": "AdminAppointmentsController_book",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminBookAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      },
+      "get": {
+        "operationId": "AdminAppointmentsController_list",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-08-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-09-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "practitionerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "patientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/active": {
+      "get": {
+        "operationId": "AdminAppointmentsController_listActive",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-08-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-09-01T00:00:00.000Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "practitionerId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "patientId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}": {
+      "get": {
+        "operationId": "AdminAppointmentsController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}/reschedule": {
+      "post": {
+        "operationId": "AdminAppointmentsController_reschedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RescheduleAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "AdminAppointmentsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelAppointmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}/approve": {
+      "post": {
+        "operationId": "AdminAppointmentsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}/complete": {
+      "post": {
+        "operationId": "AdminAppointmentsController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}/no-show": {
+      "post": {
+        "operationId": "AdminAppointmentsController_noShow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/admin/appointments/{id}/confirm-attendance": {
+      "post": {
+        "operationId": "AdminAppointmentsController_confirmAttendance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-appointments"
+        ]
+      }
+    },
+    "/me": {
+      "get": {
+        "operationId": "MeController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "MeController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/consents": {
+      "get": {
+        "operationId": "MeController_getConsents",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "MeController_recordConsent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordConsentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/consents/history": {
+      "get": {
+        "operationId": "MeController_getConsentHistory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/legal/documents": {
+      "get": {
+        "operationId": "LegalController_listCurrent",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to Hebrew.",
+            "schema": {
+              "example": "he",
+              "enum": [
+                "he",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "legal"
+        ]
+      }
+    },
+    "/legal/documents/{type}": {
+      "get": {
+        "operationId": "LegalController_getCurrent",
+        "parameters": [
+          {
+            "name": "type",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to Hebrew.",
+            "schema": {
+              "example": "he",
+              "enum": [
+                "he",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "legal"
+        ]
+      }
+    },
+    "/admin/legal/documents": {
+      "get": {
+        "operationId": "AdminLegalController_list",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "terms",
+                "privacy_policy"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "he",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-legal"
+        ]
+      },
+      "post": {
+        "operationId": "AdminLegalController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLegalDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-legal"
+        ]
+      }
+    },
+    "/admin/legal/documents/{id}": {
+      "get": {
+        "operationId": "AdminLegalController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-legal"
+        ]
+      }
+    },
+    "/admin/legal/documents/{id}/publish": {
+      "post": {
+        "operationId": "AdminLegalController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-legal"
+        ]
+      }
+    },
+    "/me/export": {
+      "post": {
+        "operationId": "DataRightsController_exportData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/me/deletion": {
+      "get": {
+        "operationId": "DataRightsController_previewDeletion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "DataRightsController_confirmDeletion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReauthDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/waiting-list": {
+      "post": {
+        "operationId": "WaitingListController_join",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinWaitingListDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "waiting-list"
+        ]
+      },
+      "get": {
+        "operationId": "WaitingListController_listMine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "waiting-list"
+        ]
+      }
+    },
+    "/waiting-list/{id}": {
+      "delete": {
+        "operationId": "WaitingListController_leave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "waiting-list"
+        ]
+      }
+    },
+    "/waiting-list/offers": {
+      "get": {
+        "operationId": "WaitingListController_listOffers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "waiting-list"
+        ]
+      }
+    },
+    "/waiting-list/offers/{id}/accept": {
+      "post": {
+        "operationId": "WaitingListController_acceptOffer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "waiting-list"
+        ]
+      }
+    },
+    "/waiting-list/offers/{id}/decline": {
+      "post": {
+        "operationId": "WaitingListController_declineOffer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "waiting-list"
+        ]
+      }
+    },
+    "/admin/waiting-list": {
+      "get": {
+        "operationId": "AdminWaitingListController_list",
+        "parameters": [
+          {
+            "name": "treatmentTypeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "treatment-uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-waiting-list"
+        ]
+      }
+    },
+    "/admin/notifications": {
+      "get": {
+        "operationId": "AdminNotificationsController_list",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by recipient user id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "whatsapp",
+                "email",
+                "push"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "appointment_confirmation",
+                "appointment_cancelled",
+                "appointment_rescheduled",
+                "waiting_list_offer"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "sent",
+                "failed",
+                "skipped"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-notifications"
+        ]
+      }
+    },
+    "/admin/notifications/{id}": {
+      "get": {
+        "operationId": "AdminNotificationsController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "admin-notifications"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_getHealth",
+        "summary": "Overall health summary (liveness + readiness).",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The service is healthy."
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_getLive",
+        "summary": "Liveness probe.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The process is running."
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_getReady",
+        "summary": "Readiness probe.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The service is ready to accept traffic."
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "QiBook API",
+    "description": "REST API for QiBook — appointment management for a private Chinese medicine clinic. Phase 1 exposes health endpoints only.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RequestOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0501234567",
+            "description": "Mobile phone (local or E.164)."
+          },
+          "language": {
+            "type": "string",
+            "description": "Preferred UI language (BCP-47).",
+            "example": "he"
+          },
+          "deviceFingerprint": {
+            "type": "string",
+            "description": "Stable client device fingerprint."
+          }
+        },
+        "required": [
+          "phone"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "example": "0501234567",
+            "description": "Mobile phone (local or E.164)."
+          },
+          "code": {
+            "type": "string",
+            "example": "123456",
+            "description": "The one-time code."
+          },
+          "deviceFingerprint": {
+            "type": "string",
+            "description": "Stable client device fingerprint."
+          },
+          "deviceLabel": {
+            "type": "string",
+            "description": "Human-readable device label."
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ]
+      },
+      "AdminLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "admin@clinic.example"
+          },
+          "password": {
+            "type": "string",
+            "example": "correct horse battery staple"
+          },
+          "deviceFingerprint": {
+            "type": "string",
+            "description": "Stable client device fingerprint."
+          },
+          "deviceLabel": {
+            "type": "string",
+            "description": "Human-readable device label."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "MfaEnrollDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "Challenge token returned by /auth/admin/login."
+          }
+        },
+        "required": [
+          "challengeToken"
+        ]
+      },
+      "MfaVerifyDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "Challenge token returned by /auth/admin/login."
+          },
+          "code": {
+            "type": "string",
+            "example": "123456",
+            "description": "TOTP code from the authenticator app."
+          }
+        },
+        "required": [
+          "challengeToken",
+          "code"
+        ]
+      },
+      "CreateTreatmentTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acupuncture — initial consultation"
+          },
+          "description": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 60,
+            "description": "Appointment length in minutes."
+          },
+          "bufferBeforeMinutes": {
+            "type": "number",
+            "example": 0
+          },
+          "bufferAfterMinutes": {
+            "type": "number",
+            "example": 10
+          },
+          "price": {
+            "type": "number",
+            "example": 280
+          },
+          "currency": {
+            "type": "string",
+            "example": "ILS"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "bookableOnline": {
+            "type": "boolean",
+            "default": true
+          },
+          "requiresManualApproval": {
+            "type": "boolean",
+            "default": false
+          },
+          "newPatientsOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "returningPatientsOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "calendarColor": {
+            "type": "string",
+            "example": "#2E7D6F"
+          },
+          "maxDailyCapacity": {
+            "type": "number",
+            "example": 8
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Optional clinic location id."
+          }
+        },
+        "required": [
+          "name",
+          "durationMinutes"
+        ]
+      },
+      "UpdateTreatmentTypeDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Acupuncture — initial consultation"
+          },
+          "description": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "example": 60,
+            "description": "Appointment length in minutes."
+          },
+          "bufferBeforeMinutes": {
+            "type": "number",
+            "example": 0
+          },
+          "bufferAfterMinutes": {
+            "type": "number",
+            "example": 10
+          },
+          "price": {
+            "type": "number",
+            "example": 280
+          },
+          "currency": {
+            "type": "string",
+            "example": "ILS"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "bookableOnline": {
+            "type": "boolean",
+            "default": true
+          },
+          "requiresManualApproval": {
+            "type": "boolean",
+            "default": false
+          },
+          "newPatientsOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "returningPatientsOnly": {
+            "type": "boolean",
+            "default": false
+          },
+          "calendarColor": {
+            "type": "string",
+            "example": "#2E7D6F"
+          },
+          "maxDailyCapacity": {
+            "type": "number",
+            "example": 8
+          },
+          "locationId": {
+            "type": "string",
+            "description": "Optional clinic location id."
+          }
+        }
+      },
+      "CreateLocationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Tel Aviv Clinic"
+          },
+          "address": {
+            "type": "string"
+          },
+          "navigationUrl": {
+            "type": "string",
+            "example": "https://maps.google.com/?q=..."
+          },
+          "phone": {
+            "type": "string",
+            "example": "03-1234567"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateLocationDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Tel Aviv Clinic"
+          },
+          "address": {
+            "type": "string"
+          },
+          "navigationUrl": {
+            "type": "string",
+            "example": "https://maps.google.com/?q=..."
+          },
+          "phone": {
+            "type": "string",
+            "example": "03-1234567"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "CreatePractitionerDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "Dr. Lin Wei"
+          },
+          "userId": {
+            "type": "string",
+            "description": "Linked user account id."
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Jerusalem",
+            "default": "Asia/Jerusalem"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "displayName"
+        ]
+      },
+      "UpdatePractitionerDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "example": "Dr. Lin Wei"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Jerusalem",
+            "default": "Asia/Jerusalem"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "BreakDto": {
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "string",
+            "example": "12:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "12:30"
+          }
+        },
+        "required": [
+          "startTime",
+          "endTime"
+        ]
+      },
+      "CreateAvailabilityRuleDto": {
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "number",
+            "example": 0,
+            "description": "0 = Sunday .. 6 = Saturday."
+          },
+          "startTime": {
+            "type": "string",
+            "example": "09:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "17:00"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "maxConcurrent": {
+            "type": "number",
+            "default": 1
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "breaks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreakDto"
+            }
+          }
+        },
+        "required": [
+          "dayOfWeek",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "UpdateAvailabilityRuleDto": {
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "number",
+            "example": 0,
+            "description": "0 = Sunday .. 6 = Saturday."
+          },
+          "startTime": {
+            "type": "string",
+            "example": "09:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "17:00"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "maxConcurrent": {
+            "type": "number",
+            "default": 1
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "active": {
+            "type": "boolean",
+            "default": true
+          },
+          "breaks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreakDto"
+            }
+          }
+        }
+      },
+      "UpsertExceptionDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-04-13"
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "Whether the clinic is open on this date."
+          },
+          "startTime": {
+            "type": "string",
+            "example": "10:00",
+            "description": "Required when isOpen is true."
+          },
+          "endTime": {
+            "type": "string",
+            "example": "14:00",
+            "description": "Required when isOpen is true."
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "isOpen"
+        ]
+      },
+      "CreateBlockedPeriodDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Annual leave"
+          },
+          "startAt": {
+            "type": "string",
+            "example": "2026-08-01T00:00:00.000Z"
+          },
+          "endAt": {
+            "type": "string",
+            "example": "2026-08-14T00:00:00.000Z"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "vacation",
+              "illness",
+              "study",
+              "personal",
+              "holiday",
+              "other"
+            ],
+            "default": "other"
+          },
+          "internalReason": {
+            "type": "string",
+            "description": "Internal-only note (never shown to patients)."
+          },
+          "publicReason": {
+            "type": "string",
+            "description": "Optional message shown to patients."
+          },
+          "recurrenceRule": {
+            "type": "string",
+            "description": "iCalendar RRULE for recurring blocks."
+          }
+        },
+        "required": [
+          "title",
+          "startAt",
+          "endAt"
+        ]
+      },
+      "UpdateBlockedPeriodDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Annual leave"
+          },
+          "startAt": {
+            "type": "string",
+            "example": "2026-08-01T00:00:00.000Z"
+          },
+          "endAt": {
+            "type": "string",
+            "example": "2026-08-14T00:00:00.000Z"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "vacation",
+              "illness",
+              "study",
+              "personal",
+              "holiday",
+              "other"
+            ],
+            "default": "other"
+          },
+          "internalReason": {
+            "type": "string",
+            "description": "Internal-only note (never shown to patients)."
+          },
+          "publicReason": {
+            "type": "string",
+            "description": "Optional message shown to patients."
+          },
+          "recurrenceRule": {
+            "type": "string",
+            "description": "iCalendar RRULE for recurring blocks."
+          }
+        }
+      },
+      "SetHolidayBehaviorDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open_as_usual",
+              "closed",
+              "special_hours",
+              "not_configured"
+            ]
+          },
+          "customStartTime": {
+            "type": "string",
+            "example": "10:00",
+            "description": "Required when status is special_hours."
+          },
+          "customEndTime": {
+            "type": "string",
+            "example": "14:00",
+            "description": "Required when status is special_hours."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "UpdateClinicSettingsDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "QiBook Clinic"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "example": "03-1234567"
+          },
+          "navigationUrl": {
+            "type": "string",
+            "example": "https://maps.google.com/?q=..."
+          },
+          "logoUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/logo.png"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Asia/Jerusalem"
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "example": "he"
+          },
+          "cancellationPolicy": {
+            "type": "string"
+          }
+        }
+      },
+      "BookAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "practitionerId": {
+            "type": "string"
+          },
+          "treatmentTypeId": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "example": "2026-08-03T07:00:00.000Z",
+            "description": "Slot start (ISO-8601 UTC)."
+          }
+        },
+        "required": [
+          "practitionerId",
+          "treatmentTypeId",
+          "startAt"
+        ]
+      },
+      "RescheduleAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "startAt": {
+            "type": "string",
+            "example": "2026-08-04T07:00:00.000Z",
+            "description": "New slot start (ISO-8601 UTC)."
+          }
+        },
+        "required": [
+          "startAt"
+        ]
+      },
+      "CancelAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "example": "patient_request"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "AdminBookAppointmentDto": {
+        "type": "object",
+        "properties": {
+          "practitionerId": {
+            "type": "string"
+          },
+          "treatmentTypeId": {
+            "type": "string"
+          },
+          "startAt": {
+            "type": "string",
+            "example": "2026-08-03T07:00:00.000Z",
+            "description": "Slot start (ISO-8601 UTC)."
+          },
+          "patientId": {
+            "type": "string"
+          },
+          "operationalNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "practitionerId",
+          "treatmentTypeId",
+          "startAt",
+          "patientId"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "example": "Noa"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Levi"
+          },
+          "email": {
+            "type": "object",
+            "example": "noa@example.com",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "he",
+              "en"
+            ],
+            "example": "he"
+          }
+        }
+      },
+      "RecordConsentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "terms",
+              "privacy_policy",
+              "whatsapp_service",
+              "push",
+              "service_email",
+              "marketing"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "granted",
+              "withdrawn"
+            ]
+          },
+          "documentVersion": {
+            "type": "string",
+            "example": "v1.2",
+            "description": "Version of the agreed document."
+          }
+        },
+        "required": [
+          "type",
+          "status"
+        ]
+      },
+      "CreateLegalDocumentDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "terms",
+              "privacy_policy"
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "he",
+              "en"
+            ],
+            "example": "he",
+            "description": "Defaults to Hebrew."
+          },
+          "version": {
+            "type": "string",
+            "example": "1.0"
+          },
+          "title": {
+            "type": "string",
+            "example": "תנאי שימוש"
+          },
+          "body": {
+            "type": "string",
+            "example": "ברוכים הבאים ל-QiBook...",
+            "description": "Document body (markdown)."
+          },
+          "contentFormat": {
+            "type": "string",
+            "example": "markdown",
+            "default": "markdown"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "example": "2026-09-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "type",
+          "version",
+          "title",
+          "body"
+        ]
+      },
+      "ReauthDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "A fresh one-time code sent to the account phone."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "TimeRangeDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "example": "09:00",
+            "description": "Local start time (HH:mm)."
+          },
+          "end": {
+            "type": "string",
+            "example": "12:00",
+            "description": "Local end time (HH:mm), exclusive."
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "JoinWaitingListDto": {
+        "type": "object",
+        "properties": {
+          "treatmentTypeId": {
+            "type": "string",
+            "example": "treatment-uuid"
+          },
+          "practitionerId": {
+            "type": "string",
+            "example": "practitioner-uuid",
+            "description": "Omit for any practitioner."
+          },
+          "dateFrom": {
+            "type": "string",
+            "example": "2026-08-10",
+            "description": "Earliest acceptable date (YYYY-MM-DD)."
+          },
+          "dateTo": {
+            "type": "string",
+            "example": "2026-08-31",
+            "description": "Latest acceptable date (YYYY-MM-DD)."
+          },
+          "daysOfWeek": {
+            "example": [
+              0,
+              1,
+              2
+            ],
+            "description": "Preferred days (0=Sun..6=Sat); empty = any day.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "timeRanges": {
+            "description": "Preferred windows; empty = any time.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimeRangeDto"
+            }
+          }
+        },
+        "required": [
+          "treatmentTypeId",
+          "dateFrom",
+          "dateTo"
+        ]
+      }
+    }
+  }
+}

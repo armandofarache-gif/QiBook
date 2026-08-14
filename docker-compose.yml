@@ -1,0 +1,68 @@
+# =============================================================================
+# QiBook — Local development stack.
+# Brings up PostgreSQL, Redis, and the API. Intended for local development only.
+# Do NOT use these credentials or this configuration in production.
+# =============================================================================
+name: qibook
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: qibook-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qibook
+      POSTGRES_PASSWORD: qibook
+      POSTGRES_DB: qibook
+    ports:
+      - '5432:5432'
+    volumes:
+      - qibook-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U qibook -d qibook']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: qibook-redis
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '6379:6379'
+    volumes:
+      - qibook-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: qibook-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      API_BASE_URL: http://localhost:3000
+      DEFAULT_TIMEZONE: Asia/Jerusalem
+      DATABASE_URL: postgresql://qibook:qibook@postgres:5432/qibook?schema=public
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '3000:3000'
+    # For local development you will typically run the API on the host with
+    # `npm run dev:api`. This service is provided for a full containerized run.
+    profiles:
+      - full
+
+volumes:
+  qibook-postgres-data:
+  qibook-redis-data:

@@ -1,0 +1,17 @@
+{
+  "name": "@qibook/validation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared validation schemas for QiBook (scaffold).",
+  "license": "UNLICENSED",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "jest --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}
