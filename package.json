@@ -1,0 +1,44 @@
+{
+  "name": "qibook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QiBook — appointment management system for a private Chinese medicine clinic (monorepo).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "workspaces": [
+    "packages/shared-types",
+    "packages/validation",
+    "packages/localization",
+    "packages/ui-tokens",
+    "packages/config",
+    "apps/api",
+    "apps/worker",
+    "apps/admin-web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
+    "test": "npm run test --workspaces --if-present",
+    "dev:api": "npm run start:dev --workspace apps/api",
+    "openapi:generate": "npm run openapi:generate --workspace apps/api",
+    "db:generate": "npm run prisma:generate --workspace apps/api",
+    "db:migrate": "npm run prisma:migrate --workspace apps/api",
+    "db:deploy": "npm run db:deploy --workspace apps/api",
+    "db:studio": "npm run db:studio --workspace apps/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.9.0",
+    "@types/node": "^20.14.0",
+    "eslint": "^9.9.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.3.0",
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.0.0"
+  }
+}

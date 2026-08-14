@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QiBook — High-Fidelity Design (Phase 1.5)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Rubik:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* =====================================================================
+         QiBook — High-Fidelity Design System + Screens (Phase 1.5)
+         Values mirror packages/ui-tokens/src/index.ts (single source of truth).
+         Calm, minimal, RTL-first, WCAG-AA contrast. No medical imagery.
+         ===================================================================== */
+      :root {
+        /* Primary "Qi teal" ramp */
+        --primary-50: #ecf6f4;
+        --primary-100: #cfe9e4;
+        --primary-200: #a6d5cc;
+        --primary-300: #6fbaad;
+        --primary-400: #3e9c8d;
+        --primary-500: #1f7a6c;
+        --primary-600: #176458;
+        --primary-700: #124e45;
+        --primary-800: #0e3e37;
+        --primary-900: #0a2e29;
+        /* Warm "stone" neutrals */
+        --stone-50: #faf9f6;
+        --stone-100: #f3f1ec;
+        --stone-200: #e7e3da;
+        --stone-300: #d5cfc2;
+        --stone-400: #b3aa98;
+        --stone-500: #8c8271;
+        --stone-600: #6b6252;
+        --stone-700: #4e4739;
+        --stone-800: #332e24;
+        --stone-900: #1f1b15;
+        /* Warm sand accent */
+        --accent-300: #dda254;
+        --accent-400: #c98a2b;
+        --accent-500: #a9721f;
+
+        /* Semantic roles */
+        --bg: var(--stone-50);
+        --surface: #ffffff;
+        --surface-muted: var(--stone-100);
+        --surface-inset: var(--stone-200);
+        --border: var(--stone-300);
+        --border-strong: var(--stone-400);
+        --text-strong: var(--stone-900);
+        --text: var(--stone-800);
+        --muted: var(--stone-600);
+        --subtle: var(--stone-500);
+        --on-brand: #ffffff;
+
+        --success: #2e7d5b;
+        --success-soft: #e4f1eb;
+        --warning: #b7791f;
+        --warning-soft: #fbf0dc;
+        --danger: #b4372a;
+        --danger-soft: #f7e5e2;
+        --info: var(--primary-600);
+        --info-soft: var(--primary-50);
+
+        --font-sans: 'Assistant', 'Heebo', 'Segoe UI', system-ui, -apple-system,
+          'Noto Sans Hebrew', sans-serif;
+        --font-display: 'Rubik', 'Assistant', 'Segoe UI', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', 'SFMono-Regular', 'Menlo', monospace;
+
+        --r-sm: 6px;
+        --r-md: 10px;
+        --r-lg: 14px;
+        --r-xl: 20px;
+        --r-pill: 999px;
+
+        --sh-sm: 0 1px 2px rgba(31, 27, 21, 0.06), 0 1px 1px rgba(31, 27, 21, 0.04);
+        --sh-md: 0 4px 12px rgba(31, 27, 21, 0.08), 0 1px 3px rgba(31, 27, 21, 0.05);
+        --sh-lg: 0 12px 28px rgba(31, 27, 21, 0.12), 0 2px 6px rgba(31, 27, 21, 0.06);
+        --focus: 0 0 0 3px rgba(62, 156, 141, 0.4);
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        color: var(--text);
+        background: var(--stone-200);
+        line-height: 1.5;
+        font-size: 15px;
+      }
+      h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; color: var(--text-strong); }
+      button { font-family: inherit; }
+      :focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+
+      /* ---------------------- App chrome ---------------------- */
+      header.app-bar {
+        position: sticky; top: 0; z-index: 100;
+        display: flex; align-items: center; gap: 16px;
+        padding: 12px 22px;
+        background: var(--primary-700);
+        color: #fff;
+        box-shadow: var(--sh-md);
+      }
+      header.app-bar .brand { display: flex; align-items: center; gap: 10px; }
+      header.app-bar .brand .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+      header.app-bar .tag {
+        font-size: 11px; color: var(--primary-100);
+        border: 1px solid var(--primary-500); border-radius: var(--r-pill);
+        padding: 3px 12px;
+      }
+      header.app-bar .spacer { flex: 1; }
+      .seg { display: inline-flex; background: rgba(255,255,255,0.12); border-radius: var(--r-pill); padding: 3px; }
+      .seg button {
+        background: transparent; color: #eaf5f2; border: 0;
+        padding: 7px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+        border-radius: var(--r-pill); transition: all 0.2s ease;
+      }
+      .seg button.active { background: #fff; color: var(--primary-700); box-shadow: var(--sh-sm); }
+
+      .layout { display: flex; align-items: flex-start; }
+
+      /* ---------------------- Index sidebar ---------------------- */
+      nav.index {
+        width: 264px; flex: 0 0 264px;
+        background: var(--stone-50);
+        border-inline-start: 1px solid var(--border);
+        border-inline-end: 1px solid var(--border);
+        min-height: calc(100vh - 53px);
+        max-height: calc(100vh - 53px);
+        overflow: auto;
+        padding: 10px 0 40px;
+        position: sticky; top: 53px;
+      }
+      nav.index .group-title {
+        font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+        color: var(--subtle); padding: 16px 20px 6px; font-weight: 700;
+      }
+      nav.index a.item {
+        display: flex; gap: 10px; align-items: baseline; text-decoration: none;
+        font-size: 13.5px; padding: 8px 20px; color: var(--text); cursor: pointer;
+        border-inline-start: 3px solid transparent;
+      }
+      nav.index a.item .num { font-size: 11px; color: var(--subtle); min-width: 20px; font-variant-numeric: tabular-nums; }
+      nav.index a.item:hover { background: var(--surface-muted); }
+      nav.index a.item.active {
+        background: var(--primary-50); color: var(--primary-700);
+        font-weight: 600; border-inline-start-color: var(--primary-500);
+      }
+
+      main.stage {
+        flex: 1; padding: 30px; display: flex; flex-wrap: wrap;
+        gap: 30px; align-content: flex-start;
+      }
+
+      /* ---------------------- Device frames ---------------------- */
+      .phone {
+        width: 360px; background: var(--surface);
+        border-radius: 34px; padding: 12px;
+        box-shadow: var(--sh-lg);
+        border: 1px solid var(--border);
+        position: relative;
+      }
+      .phone .inner {
+        background: var(--bg); border-radius: 24px; overflow: hidden;
+        display: flex; flex-direction: column; min-height: 640px;
+        border: 1px solid var(--stone-200);
+      }
+      .phone .status {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 10px 20px 4px; font-size: 12px; color: var(--muted); font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .phone .surface { padding: 8px 18px 18px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+      .caption {
+        width: 360px; text-align: center; font-size: 12px; color: var(--muted);
+      }
+      .caption b { color: var(--text-strong); font-family: var(--font-display); }
+
+      .desktop {
+        width: 940px; background: var(--surface);
+        border-radius: var(--r-lg); overflow: hidden;
+        box-shadow: var(--sh-lg); border: 1px solid var(--border);
+      }
+      .browserbar {
+        display: flex; align-items: center; gap: 8px;
+        padding: 10px 14px; background: var(--stone-100);
+        border-bottom: 1px solid var(--border);
+      }
+      .browserbar .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--stone-300); }
+      .browserbar .url {
+        margin-inline-start: 10px; font-size: 12px; color: var(--muted);
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--r-pill); padding: 4px 14px; flex: 1; font-family: var(--font-mono);
+      }
+
+      /* ---------------------- Components ---------------------- */
+      .appbar-m {
+        display: flex; align-items: center; gap: 10px;
+        padding: 6px 2px 10px; border-bottom: 1px solid var(--border);
+      }
+      .appbar-m .back { color: var(--muted); font-size: 20px; cursor: pointer; }
+      .appbar-m h3 { font-size: 16px; }
+      .appbar-m .spacer { flex: 1; }
+
+      .h1 { font-size: 22px; }
+      .h2 { font-size: 18px; margin-top: 2px; }
+      .lead { color: var(--muted); font-size: 14px; }
+      .sub { color: var(--muted); font-size: 13px; }
+      .strong { color: var(--text-strong); font-weight: 600; }
+
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        background: var(--primary-500); color: var(--on-brand);
+        font-size: 15px; font-weight: 600; padding: 12px 18px;
+        border-radius: var(--r-md); min-height: 44px; width: 100%;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        transition: background 0.2s ease, transform 0.05s ease;
+        box-shadow: var(--sh-sm);
+      }
+      .btn:hover { background: var(--primary-600); }
+      .btn:active { transform: translateY(1px); }
+      .btn.secondary { background: var(--primary-50); color: var(--primary-700); box-shadow: none; }
+      .btn.secondary:hover { background: var(--primary-100); }
+      .btn.ghost { background: transparent; color: var(--primary-700); box-shadow: none; }
+      .btn.ghost:hover { background: var(--primary-50); }
+      .btn.danger { background: var(--danger); }
+      .btn.danger:hover { background: #9c2f24; }
+      .btn.outline-danger { background: transparent; color: var(--danger); box-shadow: none; border: 1px solid var(--danger); }
+      .btn.sm { min-height: 38px; padding: 8px 14px; font-size: 13.5px; width: auto; }
+      .btn.auto { width: auto; }
+      .row { display: flex; gap: 10px; }
+      .row > .btn { flex: 1; }
+      .spacer-v { flex: 1; min-height: 6px; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--r-lg); padding: 14px 16px;
+        display: flex; flex-direction: column; gap: 4px; box-shadow: var(--sh-sm);
+      }
+      .card.selectable { cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+      .card.selectable:hover { border-color: var(--primary-300); box-shadow: var(--sh-md); }
+      .card .card-title { font-weight: 600; color: var(--text-strong); font-size: 15px; }
+      .card.feature { background: linear-gradient(135deg, var(--primary-600), var(--primary-700)); color: #fff; border: 0; }
+      .card.feature .card-title, .card.feature b { color: #fff; }
+      .card.feature .sub { color: var(--primary-100); }
+      .chev { color: var(--subtle); margin-inline-start: auto; }
+
+      .pill {
+        align-self: flex-start; font-size: 11.5px; font-weight: 600;
+        padding: 3px 10px; border-radius: var(--r-pill);
+        background: var(--primary-50); color: var(--primary-700);
+      }
+      .pill.warn { background: var(--warning-soft); color: var(--warning); }
+      .pill.ok { background: var(--success-soft); color: var(--success); }
+      .pill.muted { background: var(--surface-inset); color: var(--muted); }
+      .pill.danger { background: var(--danger-soft); color: var(--danger); }
+
+      .note {
+        font-size: 12px; color: var(--muted); background: var(--surface-muted);
+        border-inline-start: 3px solid var(--primary-300); padding: 8px 12px; border-radius: var(--r-sm);
+      }
+
+      .label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+      .field {
+        border: 1px solid var(--border); background: var(--surface);
+        border-radius: var(--r-md); padding: 12px 14px; min-height: 46px;
+        display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 15px;
+      }
+      .field .flag {
+        font-size: 12px; color: var(--muted); background: var(--surface-inset);
+        border-radius: var(--r-sm); padding: 3px 8px; margin-inline-start: auto;
+      }
+      .field.placeholder { color: var(--subtle); }
+
+      /* OTP */
+      .otp { display: flex; gap: 8px; justify-content: center; }
+      .otp .cell {
+        width: 42px; height: 52px; border: 1.5px solid var(--border);
+        border-radius: var(--r-md); display: flex; align-items: center; justify-content: center;
+        font-size: 22px; font-weight: 700; color: var(--text-strong); background: var(--surface);
+      }
+      .otp .cell.active { border-color: var(--primary-500); box-shadow: var(--focus); }
+
+      /* Checkboxes / consent */
+      .chk { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 13.5px; }
+      .chk .box { width: 22px; height: 22px; border-radius: var(--r-sm); border: 1.5px solid var(--border-strong); flex: 0 0 22px; background: var(--surface); }
+      .chk .box.checked { background: var(--primary-500); border-color: var(--primary-500); position: relative; }
+      .chk .box.checked::after { content: '✓'; color: #fff; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+      .chk .box.req { border-color: var(--primary-400); }
+
+      /* Bottom nav */
+      .bottomnav {
+        display: flex; justify-content: space-around; align-items: center;
+        border-top: 1px solid var(--border); background: var(--surface);
+        padding: 8px 6px 10px;
+      }
+      .bottomnav .tabx { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--subtle); cursor: pointer; padding: 4px 12px; border-radius: var(--r-md); }
+      .bottomnav .tabx .ic { width: 22px; height: 22px; color: var(--subtle); }
+      .bottomnav .tabx.on { color: var(--primary-600); }
+      .bottomnav .tabx.on .ic { color: var(--primary-600); }
+
+      /* Calendar (patient) */
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .cal .dow { text-align: center; font-size: 11px; color: var(--subtle); font-weight: 600; padding: 4px 0; }
+      .cal .day {
+        aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+        font-size: 13px; border-radius: var(--r-md); color: var(--text); cursor: pointer; position: relative;
+      }
+      .cal .day.has { font-weight: 600; }
+      .cal .day.has::after { content: ''; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--primary-500); }
+      .cal .day.off { color: var(--stone-400); cursor: default; }
+      .cal .day.sel { background: var(--primary-500); color: #fff; font-weight: 700; }
+      .cal .day.sel::after { background: #fff; }
+      .cal .day:not(.off):not(.sel):hover { background: var(--primary-50); }
+
+      /* Slots */
+      .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .slot { border: 1px solid var(--border); border-radius: var(--r-md); padding: 12px 6px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--surface); font-variant-numeric: tabular-nums; }
+      .slot:hover { border-color: var(--primary-400); background: var(--primary-50); }
+      .slot.sel { background: var(--primary-500); color: #fff; border-color: var(--primary-500); }
+      .slot.gone { color: var(--stone-400); text-decoration: line-through; cursor: not-allowed; background: var(--surface-muted); }
+
+      /* Success mark */
+      .success-hero { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px 0 10px; text-align: center; }
+      .success-hero .ring {
+        width: 76px; height: 76px; border-radius: 50%; background: var(--success-soft);
+        display: flex; align-items: center; justify-content: center; color: var(--success); font-size: 34px;
+      }
+
+      /* Admin shell */
+      .admin-shell { display: flex; min-height: 600px; background: var(--bg); }
+      .admin-side {
+        width: 208px; flex: 0 0 208px; background: var(--primary-800); color: #dcefe9;
+        padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+      }
+      .admin-side .brand-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px 14px; color: #fff; font-family: var(--font-display); font-weight: 700; }
+      .admin-side .navi { font-size: 13.5px; padding: 10px 12px; border-radius: var(--r-md); color: #bfe0d8; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+      .admin-side .navi:hover { background: rgba(255,255,255,0.08); color: #fff; }
+      .admin-side .navi.on { background: var(--primary-500); color: #fff; font-weight: 600; }
+      .admin-side .navi .ic { width: 18px; height: 18px; }
+      .admin-main { flex: 1; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+      .admin-topbar { display: flex; align-items: center; gap: 12px; }
+      .admin-topbar .who { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+      .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-100); color: var(--primary-700); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+
+      .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .toolbar .spacer { flex: 1; }
+      .segsm { display: inline-flex; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+      .segsm button { border: 0; background: var(--surface); padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+      .segsm button.on { background: var(--primary-500); color: #fff; }
+
+      .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .kpi .card { gap: 2px; }
+      .kpi .card .big { font-size: 26px; font-weight: 700; font-family: var(--font-display); color: var(--text-strong); }
+      .kpi .card .delta { font-size: 12px; color: var(--success); }
+      .kpi .card .delta.warn { color: var(--warning); }
+
+      table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+      table.tbl th, table.tbl td { border-bottom: 1px solid var(--border); padding: 10px 10px; text-align: start; }
+      table.tbl th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; }
+      table.tbl tr:last-child td { border-bottom: 0; }
+
+      /* Week grid */
+      .weekgrid { display: grid; grid-template-columns: 52px repeat(6, 1fr); border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
+      .weekgrid .hcell { border-bottom: 1px solid var(--border); border-inline-start: 1px solid var(--border); font-size: 12px; padding: 8px 4px; text-align: center; color: var(--text-strong); background: var(--surface-muted); font-weight: 600; }
+      .weekgrid .hcell .dnum { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+      .weekgrid .tcell { border-bottom: 1px solid var(--stone-100); border-inline-start: 1px solid var(--border); height: 44px; position: relative; }
+      .weekgrid .hourlabel { font-size: 11px; color: var(--subtle); padding: 4px; border-bottom: 1px solid var(--stone-100); text-align: center; font-variant-numeric: tabular-nums; }
+      .appt {
+        position: absolute; inset: 3px; border-radius: var(--r-sm); padding: 3px 6px;
+        font-size: 11px; overflow: hidden; cursor: pointer; line-height: 1.25;
+        background: var(--primary-50); border: 1px solid var(--primary-200);
+        border-inline-start: 3px solid var(--primary-500); color: var(--primary-800);
+      }
+      .appt .who { font-weight: 700; }
+      .appt.consult { background: var(--info-soft); border-inline-start-color: var(--primary-600); }
+      .appt.tuina { background: var(--accent-50, #fbf3e8); border: 1px solid #f0dcb8; border-inline-start: 3px solid var(--accent-400); color: var(--accent-500); }
+      .appt.block {
+        background: repeating-linear-gradient(45deg, var(--stone-100), var(--stone-100) 5px, var(--stone-200) 5px, var(--stone-200) 10px);
+        border: 1px dashed var(--border-strong); border-inline-start: 3px solid var(--border-strong);
+        color: var(--muted);
+      }
+      .weekgrid .tcell.closed { background: var(--surface-muted); }
+      .weekgrid .tcell.closed::after { content: 'סגור'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--stone-400); }
+
+      /* Server-check panel */
+      .checks { display: flex; flex-direction: column; gap: 8px; }
+      .checkrow { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+      .checkrow .dot { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+      .checkrow .dot.ok { background: var(--success); }
+      .checkrow .dot.warn { background: var(--warning); }
+      .checkrow .dot.bad { background: var(--danger); }
+
+      /* Modal */
+      .modal-overlay { position: fixed; inset: 0; background: rgba(31,27,21,0.4); display: none; align-items: center; justify-content: center; z-index: 600; }
+      .modal-overlay.show { display: flex; }
+      .modal { width: 380px; background: var(--surface); border-radius: var(--r-lg); padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--sh-lg); }
+
+      /* Design-system page */
+      .ds { width: 100%; max-width: 1040px; display: flex; flex-direction: column; gap: 30px; }
+      .ds .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 22px 24px; box-shadow: var(--sh-sm); }
+      .ds h2 { font-size: 20px; margin-bottom: 4px; }
+      .ds .panel-sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+      .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+      .swatch { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--border); }
+      .swatch .chip { height: 56px; }
+      .swatch .meta { padding: 7px 9px; font-size: 11px; background: var(--surface); }
+      .swatch .meta b { display: block; color: var(--text-strong); font-size: 12px; }
+      .swatch .meta code { color: var(--muted); font-family: var(--font-mono); font-size: 10.5px; }
+      .type-row { display: flex; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+      .type-row:last-child { border-bottom: 0; }
+      .type-row .tag { width: 130px; color: var(--muted); font-size: 12px; font-family: var(--font-mono); flex: 0 0 130px; }
+      .demo-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .logo-lockup { display: flex; align-items: center; gap: 14px; }
+      .logo-lockup .wm { font-family: var(--font-display); font-weight: 700; font-size: 34px; color: var(--primary-700); letter-spacing: -0.01em; }
+      .logo-variants { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 8px; }
+      .logo-tile { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 22px 28px; display: flex; align-items: center; justify-content: center; }
+      .logo-tile.dark { background: var(--primary-800); }
+      .logo-tile.mono { background: var(--stone-100); }
+      .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+      .principle { border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px; }
+      .principle b { display: block; color: var(--primary-700); font-family: var(--font-display); margin-bottom: 4px; }
+      .principle span { font-size: 12.5px; color: var(--muted); }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header class="app-bar">
+      <div class="brand" aria-label="QiBook">
+        <span id="logo-slot"></span>
+        <span class="wordmark">QiBook</span>
+      </div>
+      <span class="tag">Phase 1.5 · High-Fidelity Design</span>
+      <span class="spacer"></span>
+      <div class="seg" role="tablist" aria-label="Audience">
+        <button id="tab-ds" onclick="setAudience('ds')">מערכת עיצוב</button>
+        <button id="tab-patient" class="active" onclick="setAudience('patient')">אפליקציית מטופל</button>
+        <button id="tab-admin" onclick="setAudience('admin')">ממשק מנהל</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="index" id="index" aria-label="Screen index"></nav>
+      <main class="stage" id="stage"></main>
+    </div>
+
+    <div class="modal-overlay" id="modal-root"></div>
+
+    <script>
+      /* =====================================================================
+         Reusable SVG assets (logo mark + line icons). Brand mark: an "enso"
+         style brush arc (calm / balance / Qi) wrapping an open-book fold.
+         ===================================================================== */
+      const LOGO = (size = 26, ink = '#ffffff', accent = '#6FBAAD') => `
+        <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M39.5 12.5C35.8 7.9 30.2 5 24 5 13.5 5 5 13.5 5 24s8.5 19 19 19c6.4 0 12-3.1 15.6-7.9"
+            stroke="${accent}" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M24 15.5c-2.3-1.7-5.3-2.7-8.5-2.7-1.1 0-2.1.1-3.1.3v18.6c1-.2 2-.3 3.1-.3 3.2 0 6.2 1 8.5 2.7 2.3-1.7 5.3-2.7 8.5-2.7 1.1 0 2.1.1 3.1.3V13.1c-1-.2-2-.3-3.1-.3-3.2 0-6.2 1-8.5 2.7Z"
+            fill="${ink}"/>
+          <path d="M24 15.5V34" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>
+        </svg>`;
+
+      const IC = {
+        home: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><path d="M4 11 12 4l8 7M6 10v9h12v-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        cal: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M4 9h16M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        plus: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        user: '<svg viewBox="0 0 24 24" fill="none" width="22" height="22"><circle cx="12" cy="8.5" r="3.7" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        grid: '<svg viewBox="0 0 24 24" fill="none" width="18" height="18"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>',
+        people: '<svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 7a3 3 0 0 1 0 6M17 14.5a5.5 5.5 0 0 1 3.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+        gear: '<svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+        shield: '<svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+        clock: '<svg viewBox="0 0 24 24" fill="none" width="18" height="18"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7"/><path d="M12 8v4.3l3 1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+      };
+
+      document.getElementById('logo-slot').innerHTML = LOGO(28, '#ffffff', '#6FBAAD');
+
+      /* =====================================================================
+         Atoms
+         ===================================================================== */
+      const A = {};
+      A.phone = (title, inner, caption = '') => `
+        <div>
+          <div class="phone">
+            <div class="inner">
+              <div class="status"><span>9:41</span><span>◔ ▪ ▪</span></div>
+              <div class="surface">${inner}</div>
+            </div>
+          </div>
+          ${caption ? `<div class="caption">${caption}</div>` : ''}
+        </div>`;
+
+      A.top = (title, back = true) => `
+        <div class="appbar-m">
+          ${back ? '<span class="back">›</span>' : ''}
+          <h3>${title}</h3>
+        </div>`;
+
+      A.desktop = (url, inner, caption = '') => `
+        <div>
+          <div class="desktop">
+            <div class="browserbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="url">${url}</span></div>
+            ${inner}
+          </div>
+          ${caption ? `<div class="caption" style="width:940px;">${caption}</div>` : ''}
+        </div>`;
+
+      A.nav = (active) => `
+        <div class="bottomnav">
+          <div class="tabx ${active === 'home' ? 'on' : ''}" onclick="showScreen('p_home')"><span class="ic">${IC.home}</span>בית</div>
+          <div class="tabx ${active === 'appts' ? 'on' : ''}" onclick="showScreen('p_upcoming')"><span class="ic">${IC.cal}</span>תורים</div>
+          <div class="tabx ${active === 'book' ? 'on' : ''}" onclick="showScreen('p_treatment')"><span class="ic">${IC.plus}</span>הזמנה</div>
+          <div class="tabx ${active === 'profile' ? 'on' : ''}" onclick="showScreen('p_profile')"><span class="ic">${IC.user}</span>פרופיל</div>
+        </div>`;
+
+      A.adminShell = (active, main) => `
+        <div class="admin-shell">
+          <aside class="admin-side">
+            <div class="brand-row">${LOGO(24, '#fff', '#6FBAAD')} QiBook</div>
+            <div class="navi ${active==='dash'?'on':''}" onclick="showScreen('a_dashboard')"><span class="ic">${IC.grid}</span>לוח בקרה</div>
+            <div class="navi ${active==='cal'?'on':''}" onclick="showScreen('a_calendar')"><span class="ic">${IC.cal}</span>יומן</div>
+            <div class="navi ${active==='patients'?'on':''}" onclick="showScreen('a_dashboard')"><span class="ic">${IC.people}</span>מטופלים</div>
+            <div class="navi ${active==='avail'?'on':''}" onclick="showScreen('a_block')"><span class="ic">${IC.clock}</span>זמינות</div>
+            <div class="navi ${active==='audit'?'on':''}" onclick="showScreen('a_dashboard')"><span class="ic">${IC.shield}</span>יומני ביקורת</div>
+            <div class="navi" onclick="showScreen('a_dashboard')"><span class="ic">${IC.gear}</span>הגדרות</div>
+            <div class="spacer-v"></div>
+            <div class="navi" onclick="showScreen('a_login')">יציאה</div>
+          </aside>
+          <div class="admin-main">${main}</div>
+        </div>`;
+
+      /* =====================================================================
+         Screens
+         ===================================================================== */
+      const screens = {};
+
+      /* ---------- Patient onboarding ---------- */
+      screens.p_phone = () => A.phone('Phone', `
+        ${A.top('התחברות', false)}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 6px;">
+          ${LOGO(52, '#124E45', '#3E9C8D')}
+          <h2 class="h2">ברוכים הבאים ל-QiBook</h2>
+          <div class="sub" style="text-align:center;">התחברות מהירה עם מספר הטלפון</div>
+        </div>
+        <div class="label">מספר טלפון נייד</div>
+        <div class="field placeholder">050-000-0000 <span class="flag">IL +972</span></div>
+        <div class="note">לא נחשוף אם המספר קיים במערכת — נשלח קוד בכל מקרה.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_otp')">שליחת קוד אימות</button>
+        <div class="sub" style="text-align:center;">בהמשך תתבקשו לאשר תנאים ומדיניות פרטיות</div>
+      `, 'Flow 1 · <b>כניסה בעזרת קוד חד-פעמי</b>');
+
+      screens.p_otp = () => A.phone('OTP', `
+        ${A.top('אימות קוד')}
+        <h2 class="h2">הזינו את הקוד</h2>
+        <div class="sub">שלחנו קוד בן 6 ספרות ל-050-•••-••27</div>
+        <div class="otp" style="margin:8px 0;">
+          <div class="cell">4</div><div class="cell">1</div><div class="cell">8</div>
+          <div class="cell active">|</div><div class="cell"></div><div class="cell"></div>
+        </div>
+        <div class="sub" style="text-align:center;">הקוד יפוג בעוד <span class="strong">04:59</span> · <a style="color:var(--primary-600);font-weight:600;">שליחה חוזרת</a></div>
+        <div class="note">מוגבל בניסיונות וב-rate limiting. הקוד לעולם אינו נרשם בלוגים.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_legal')">אימות</button>
+        <button class="btn ghost" onclick="showScreen('p_phone')">שינוי מספר</button>
+      `, 'Flow 1 · <b>אימות OTP</b>');
+
+      screens.p_legal = () => A.phone('Legal', `
+        ${A.top('הסכמות')}
+        <h2 class="h2">לפני שמתחילים</h2>
+        <div class="sub">כל הסכמה נשמרת עם גרסת מסמך, תאריך ומקור. אין סימון מראש.</div>
+        <div class="chk"><span class="box req"></span><div><span class="strong">תנאי השימוש</span> · חובה</div></div>
+        <div class="chk"><span class="box req"></span><div>קראתי את <span class="strong">מדיניות הפרטיות</span> · חובה</div></div>
+        <div class="chk"><span class="box"></span><div>הודעות שירות ב-<span class="strong">WhatsApp</span> · רשות</div></div>
+        <div class="chk"><span class="box"></span><div><span class="strong">התראות Push</span> · רשות</div></div>
+        <div class="chk"><span class="box"></span><div><span class="strong">דוא״ל שירות</span> · רשות</div></div>
+        <div class="chk"><span class="box"></span><div>דיוור שיווקי · רשות ונפרד</div></div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_home')">יצירת חשבון</button>
+      `, 'Flow 1 · <b>הסכמות נפרדות</b>');
+
+      /* ---------- Patient home ---------- */
+      screens.p_home = () => A.phone('Home', `
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 0 8px;">
+          <div class="avatar">דכ</div>
+          <div><div class="sub">שלום 👋</div><div class="strong" style="font-size:16px;">דנה כהן</div></div>
+        </div>
+        <div class="card feature">
+          <span class="pill" style="background:rgba(255,255,255,0.2);color:#fff;">התור הקרוב</span>
+          <b style="font-size:16px;">טיפול המשך · 60 דק׳</b>
+          <span class="sub">יום ג׳, 28.7 · 10:00 · קליניקה מרכז</span>
+          <div class="row" style="margin-top:10px;">
+            <button class="btn secondary sm" style="flex:1;background:rgba(255,255,255,0.16);color:#fff;" onclick="showScreen('p_details')">פרטים</button>
+            <button class="btn ghost sm" style="flex:1;color:#fff;" onclick="showScreen('p_details')">שינוי מועד</button>
+          </div>
+        </div>
+        <button class="btn" onclick="showScreen('p_treatment')">קביעת תור חדש</button>
+        <div class="row">
+          <button class="btn secondary" onclick="showScreen('p_waitlist')">רשימת המתנה</button>
+          <button class="btn secondary" onclick="showScreen('p_upcoming')">התורים שלי</button>
+        </div>
+        <div class="note">תזכורת אוטומטית תישלח 24 שעות לפני התור.</div>
+        <div class="spacer-v"></div>
+        ${A.nav('home')}
+      `, 'Flow 2 · <b>מסך בית</b>');
+
+      screens.p_upcoming = () => A.phone('Upcoming', `
+        ${A.top('התורים שלי', false)}
+        <div class="label">קרובים</div>
+        <div class="card selectable" onclick="showScreen('p_details')">
+          <span class="pill ok">מאושר</span>
+          <span class="card-title">טיפול המשך · 60 דק׳</span>
+          <span class="sub">יום ג׳, 28.7 · 10:00</span>
+        </div>
+        <div class="card selectable" onclick="showScreen('p_details')">
+          <span class="pill warn">ממתין לאישור הגעה</span>
+          <span class="card-title">טווינא · 50 דק׳</span>
+          <span class="sub">יום ד׳, 13.8 · 17:00</span>
+        </div>
+        <div class="label">היסטוריה</div>
+        <div class="card selectable">
+          <span class="pill muted">הושלם</span>
+          <span class="card-title">ייעוץ ראשוני · 90 דק׳</span>
+          <span class="sub">1.6.2026</span>
+        </div>
+        <div class="note">מוצגים סוג טיפול, מועד וסטטוס בלבד — ללא מידע רפואי.</div>
+        <div class="spacer-v"></div>
+        ${A.nav('appts')}
+      `, 'Flow 2 · <b>רשימת תורים</b>');
+
+      /* ---------- Booking ---------- */
+      screens.p_treatment = () => A.phone('Treatment', `
+        ${A.top('בחירת טיפול', false)}
+        <h2 class="h2">איזה טיפול תרצו לקבוע?</h2>
+        <div class="card selectable" onclick="showScreen('p_date')"><span class="card-title">ייעוץ ראשוני</span><span class="sub">90 דק׳ · למטופלים חדשים</span></div>
+        <div class="card selectable" onclick="showScreen('p_date')"><span class="card-title">טיפול המשך</span><span class="sub">60 דק׳</span></div>
+        <div class="card selectable" onclick="showScreen('p_date')"><span class="card-title">טווינא</span><span class="sub">50 דק׳</span></div>
+        <div class="card selectable" onclick="showScreen('p_date')"><span class="card-title">ייעוץ קצר</span><span class="sub">30 דק׳</span></div>
+        <div class="note">מוצגים רק טיפולים פעילים הניתנים להזמנה אונליין.</div>
+        <div class="spacer-v"></div>
+        ${A.nav('book')}
+      `, 'Flow 3 · <b>בחירת טיפול</b>');
+
+      screens.p_date = () => A.phone('Date', `
+        ${A.top('בחירת תאריך')}
+        <div class="toolbar"><span class="strong">יולי 2026</span><span class="spacer"></span><span class="sub">‹　›</span></div>
+        <div class="cal">
+          <div class="dow">א׳</div><div class="dow">ב׳</div><div class="dow">ג׳</div><div class="dow">ד׳</div><div class="dow">ה׳</div><div class="dow">ו׳</div><div class="dow">ש׳</div>
+          <div class="day off"></div><div class="day">1</div><div class="day">2</div><div class="day has">3</div><div class="day off">4</div><div class="day off">5</div><div class="day has">6</div>
+          <div class="day has">7</div><div class="day">8</div><div class="day has">9</div><div class="day">10</div><div class="day off">11</div><div class="day off">12</div><div class="day has">13</div>
+          <div class="day has">14</div><div class="day">21</div><div class="day sel" onclick="showScreen('p_time')">28</div><div class="day has">29</div><div class="day">30</div><div class="day off">31</div><div class="day off"></div>
+        </div>
+        <div class="note">נקודה = יש זמינות · אפור = סגור / חג / חסום.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_time')">המשך לבחירת שעה</button>
+      `, 'Flow 4 · <b>בחירת תאריך</b>');
+
+      screens.p_time = () => A.phone('Time', `
+        ${A.top('בחירת שעה')}
+        <h2 class="h2">יום ג׳, 28.7</h2>
+        <div class="sub">טיפול המשך · 60 דק׳ · קליניקה מרכז</div>
+        <div class="slots" style="margin-top:6px;">
+          <div class="slot" onclick="showScreen('p_summary')">09:00</div>
+          <div class="slot sel">10:00</div>
+          <div class="slot gone">11:00</div>
+          <div class="slot" onclick="showScreen('p_summary')">12:00</div>
+          <div class="slot gone">16:00</div>
+          <div class="slot" onclick="showScreen('p_summary')">17:00</div>
+        </div>
+        <div class="note">שעות תפוסות מסומנות. הזמינות מחושבת בשרת (buffers, חסימות, יומן חיצוני).</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_summary')">המשך</button>
+      `, 'Flow 4 · <b>בחירת שעה</b>');
+
+      screens.p_summary = () => A.phone('Summary', `
+        ${A.top('סיכום ההזמנה')}
+        <h2 class="h2">אישור פרטי התור</h2>
+        <div class="card">
+          <span class="card-title">טיפול המשך · 60 דק׳</span>
+          <span class="sub">יום ג׳, 28.7.2026 · 10:00–11:00</span>
+          <span class="sub">קליניקה מרכז · רח׳ הדוגמה 1</span>
+        </div>
+        <div class="card"><span class="pill">מדיניות ביטול</span><span class="sub">ניתן לבטל או לשנות עד 24 שעות לפני התור.</span></div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_confirmed')">אישור וקביעת התור</button>
+        <button class="btn ghost" onclick="showScreen('p_time')">חזרה</button>
+      `, 'Flow 5 · <b>סיכום</b>');
+
+      screens.p_confirmed = () => A.phone('Confirmed', `
+        <div class="success-hero">
+          <div class="ring">✓</div>
+          <h2 class="h1">התור נקבע בהצלחה</h2>
+          <div class="sub">אישור יישלח בערוצים שאישרתם</div>
+        </div>
+        <div class="card">
+          <span class="card-title">טיפול המשך · 60 דק׳</span>
+          <span class="sub">יום ג׳, 28.7 · 10:00 · קליניקה מרכז</span>
+        </div>
+        <button class="btn" onclick="showScreen('p_details')">הוספה ליומן שלי</button>
+        <div class="row">
+          <button class="btn secondary" onclick="showScreen('p_details')">צפייה בתור</button>
+          <button class="btn ghost" onclick="showScreen('p_home')">לדף הבית</button>
+        </div>
+        <div class="note">כותרת האירוע ביומן: ״תור בקליניקה״ — ללא פרטים רפואיים.</div>
+      `, 'Flow 5 · <b>אישור</b>');
+
+      /* ---------- Manage ---------- */
+      screens.p_details = () => A.phone('Details', `
+        ${A.top('פרטי תור')}
+        <span class="pill ok">מאושר</span>
+        <h2 class="h2">טיפול המשך · 60 דק׳</h2>
+        <div class="card">
+          <span class="sub">יום ג׳, 28.7.2026 · 10:00–11:00</span>
+          <span class="sub">קליניקה מרכז · רח׳ הדוגמה 1</span>
+        </div>
+        <button class="btn secondary" onclick="showScreen('p_home')">ניווט לקליניקה</button>
+        <div class="row">
+          <button class="btn secondary" onclick="showScreen('p_reschedule')">שינוי מועד</button>
+          <button class="btn outline-danger" onclick="openCancel()">ביטול</button>
+        </div>
+        <button class="btn ghost" onclick="showScreen('p_home')">יצירת קשר עם הקליניקה</button>
+        <div class="spacer-v"></div>
+        ${A.nav('appts')}
+      `, 'Flow 6 · <b>פרטים / ביטול / שינוי</b>');
+
+      screens.p_reschedule = () => A.phone('Reschedule', `
+        ${A.top('שינוי מועד')}
+        <h2 class="h2">בחירת מועד חדש</h2>
+        <div class="card"><span class="pill muted">מועד נוכחי</span><span class="sub">יום ג׳, 28.7 · 10:00</span></div>
+        <div class="label">שעות זמינות חדשות</div>
+        <div class="slots">
+          <div class="slot" onclick="showScreen('p_confirmed')">09:00</div>
+          <div class="slot" onclick="showScreen('p_confirmed')">12:00</div>
+          <div class="slot" onclick="showScreen('p_confirmed')">17:00</div>
+        </div>
+        <div class="note">המועד הישן נשמר עד לאישור המועד החדש (החלפה אטומית).</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_confirmed')">אישור מועד חדש</button>
+      `, 'Flow 6 · <b>שינוי מועד</b>');
+
+      screens.p_waitlist = () => A.phone('Waitlist', `
+        ${A.top('רשימת המתנה')}
+        <h2 class="h2">הצטרפות לרשימת המתנה</h2>
+        <div class="label">טיפול</div><div class="field">טיפול המשך · 60 דק׳ <span class="flag">▾</span></div>
+        <div class="label">טווח תאריכים</div><div class="field">28.7 – 15.8</div>
+        <div class="label">ימים מועדפים</div>
+        <div class="row" style="gap:8px;"><span class="pill">א׳</span><span class="pill">ג׳</span><span class="pill">ה׳</span><span class="pill muted">ב׳</span><span class="pill muted">ד׳</span></div>
+        <div class="note">כשמתפנה תור מתאים תישלח הצעה עם זמן תפוגה; הראשון שמאשר מקבל אותו.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_offer')">הצטרפות</button>
+      `, 'Flow 9 · <b>רשימת המתנה</b>');
+
+      screens.p_offer = () => A.phone('Offer', `
+        <div class="success-hero">
+          <div class="ring" style="background:var(--info-soft);color:var(--primary-600);">🔔</div>
+          <h2 class="h2">התפנה תור מתאים!</h2>
+        </div>
+        <div class="card">
+          <span class="pill warn">ההצעה תקפה 30 דק׳</span>
+          <span class="card-title">טיפול המשך · 60 דק׳</span>
+          <span class="sub">יום ה׳, 31.7 · 09:00</span>
+        </div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_confirmed')">אישור התור</button>
+        <button class="btn ghost" onclick="showScreen('p_home')">ויתור</button>
+      `, 'Flow 9 · <b>הצעת תור מרשימת המתנה</b>');
+
+      /* ---------- Profile ---------- */
+      screens.p_profile = () => A.phone('Profile', `
+        ${A.top('פרופיל', false)}
+        <div class="card" style="align-items:center;flex-direction:row;gap:12px;">
+          <div class="avatar" style="width:46px;height:46px;font-size:16px;">דכ</div>
+          <div><div class="strong" style="font-size:16px;">דנה כהן</div><div class="sub">050-•••-••27 · dana@example.com</div></div>
+        </div>
+        <div class="card selectable" onclick="showScreen('p_prefs')"><div style="display:flex;align-items:center;">העדפות תקשורת <span class="chev">›</span></div></div>
+        <div class="card selectable"><div style="display:flex;align-items:center;">פרטיות והסכמות <span class="chev">›</span></div></div>
+        <div class="card selectable"><div style="display:flex;align-items:center;">מסמכים משפטיים <span class="chev">›</span></div></div>
+        <div class="card selectable"><div style="display:flex;align-items:center;">שפה: עברית <span class="chev">›</span></div></div>
+        <div class="spacer-v"></div>
+        ${A.nav('profile')}
+      `, 'Flow 7 · <b>פרופיל</b>');
+
+      screens.p_prefs = () => A.phone('Prefs', `
+        ${A.top('העדפות תקשורת')}
+        <h2 class="h2">איך נעדכן אתכם?</h2>
+        <div class="chk"><span class="box checked"></span><div>WhatsApp — הודעות שירות</div></div>
+        <div class="chk"><span class="box checked"></span><div>התראות Push</div></div>
+        <div class="chk"><span class="box"></span><div>דוא״ל שירות</div></div>
+        <div class="chk"><span class="box"></span><div>דיוור שיווקי (נפרד)</div></div>
+        <div class="note">ניתן למשוך כל הסכמה בכל עת. המשיכה נשמרת עם תאריך.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_profile')">שמירה</button>
+      `, 'Flow 7 · <b>העדפות תקשורת</b>');
+
+      /* ---------- Admin ---------- */
+      screens.a_login = () => A.desktop('https://admin.qibook.example/login', `
+        <div style="display:flex;min-height:520px;">
+          <div style="flex:1;background:linear-gradient(150deg,var(--primary-600),var(--primary-800));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;color:#fff;padding:40px;">
+            ${LOGO(64, '#fff', '#6FBAAD')}
+            <div style="font-family:var(--font-display);font-weight:700;font-size:30px;">QiBook</div>
+            <div style="color:var(--primary-100);font-size:14px;text-align:center;max-width:260px;">מערכת ניהול תורים לקליניקה לרפואה סינית</div>
+          </div>
+          <div style="width:420px;display:flex;align-items:center;justify-content:center;padding:40px;">
+            <div style="width:300px;display:flex;flex-direction:column;gap:12px;">
+              <h2 class="h2">כניסת מנהל</h2>
+              <div class="label">דוא״ל</div><div class="field placeholder">name@clinic.co.il</div>
+              <div class="label">סיסמה</div><div class="field">••••••••••</div>
+              <button class="btn" onclick="showScreen('a_mfa')">כניסה</button>
+              <div class="sub" style="text-align:center;"><a style="color:var(--primary-600);font-weight:600;">שכחתי סיסמה</a></div>
+              <div class="note">אימות דו-שלבי (MFA) חובה · נעילה זמנית לאחר ניסיונות כושלים.</div>
+            </div>
+          </div>
+        </div>
+      `, 'Flow 8 · <b>כניסת מנהל</b>');
+
+      screens.a_mfa = () => A.desktop('https://admin.qibook.example/login/mfa', `
+        <div style="padding:60px;display:flex;justify-content:center;">
+          <div style="width:320px;display:flex;flex-direction:column;gap:14px;text-align:center;">
+            ${LOGO(48, '#124E45', '#3E9C8D')}
+            <h2 class="h2">אימות דו-שלבי</h2>
+            <div class="sub">הזינו את הקוד מאפליקציית האימות</div>
+            <div class="otp" style="justify-content:center;"><div class="cell">2</div><div class="cell">7</div><div class="cell">9</div><div class="cell active">|</div><div class="cell"></div><div class="cell"></div></div>
+            <button class="btn" onclick="showScreen('a_dashboard')">אימות</button>
+            <div class="note" style="text-align:start;">התראה נשלחת על התחברות ממכשיר חדש. ניתן לנתק את כל ההתחברויות הפעילות.</div>
+          </div>
+        </div>
+      `, 'Flow 8 · <b>MFA חובה</b>');
+
+      screens.a_dashboard = () => A.desktop('https://admin.qibook.example/dashboard',
+        A.adminShell('dash', `
+          <div class="admin-topbar">
+            <h2 class="h2">לוח בקרה</h2>
+            <div class="who"><span>יום ג׳, 28.7.2026</span><div class="avatar">ר</div></div>
+          </div>
+          <div class="kpi">
+            <div class="card"><span class="sub">תורים היום</span><span class="big">6</span><span class="delta">▲ מלא ב-82%</span></div>
+            <div class="card"><span class="sub">השבוע</span><span class="big">23</span><span class="delta">▲ +4 מהשבוע שעבר</span></div>
+            <div class="card"><span class="sub">שעות פנויות השבוע</span><span class="big">11</span><span class="delta warn">מומלץ לפרסם</span></div>
+            <div class="card"><span class="sub">התראות שנכשלו</span><span class="big">1</span><span class="delta warn">▲ דורש טיפול</span></div>
+          </div>
+          <div class="row" style="align-items:stretch;">
+            <div class="card" style="flex:1;">
+              <span class="pill">התור הבא</span>
+              <span class="card-title" style="font-size:17px;">10:00 · דנה כהן</span>
+              <span class="sub">טיפול המשך · 60 דק׳</span>
+              <button class="btn secondary sm auto" style="margin-top:8px;align-self:flex-start;" onclick="showScreen('a_edit')">פתיחת התור</button>
+            </div>
+            <div class="card" style="flex:1;">
+              <span class="pill muted">ביטולים אחרונים</span>
+              <span class="sub">יוסי ל׳ · אתמול 16:00</span>
+              <span class="sub">רינה מ׳ · אתמול 12:00</span>
+            </div>
+          </div>
+          <div class="card">
+            <span class="pill warn">דורש טיפול</span>
+            <table class="tbl" style="margin-top:6px;">
+              <tr><th>סוג</th><th>פרטים</th><th></th></tr>
+              <tr><td>בקשת שינוי מועד</td><td>אבי ר׳ · יום ה׳ 31.7</td><td><button class="btn secondary sm auto">אישור / דחייה</button></td></tr>
+              <tr><td>רשימת המתנה</td><td>2 מועמדים · טווינא</td><td><button class="btn secondary sm auto">שליחת הצעה</button></td></tr>
+              <tr><td>סנכרון יומן</td><td>אזהרת קונפליקט אחד</td><td><button class="btn secondary sm auto">בדיקה</button></td></tr>
+            </table>
+          </div>
+        `),
+        'Flow 8 · <b>לוח בקרה</b>');
+
+      screens.a_calendar = () => A.desktop('https://admin.qibook.example/calendar',
+        A.adminShell('cal', `
+          <div class="admin-topbar"><h2 class="h2">יומן</h2><div class="who"><div class="avatar">ר</div></div></div>
+          <div class="toolbar">
+            <div class="segsm"><button>יום</button><button class="on">שבוע</button><button>חודש</button></div>
+            <span class="sub" style="margin-inline-start:8px;">‹　27.7 – 1.8　›</span>
+            <span class="spacer"></span>
+            <button class="btn secondary sm auto">סינון: סוג טיפול ▾</button>
+            <button class="btn ghost sm auto" onclick="showScreen('a_block')">חסימת זמן</button>
+            <button class="btn sm auto" onclick="showScreen('a_edit')">＋ תור חדש</button>
+          </div>
+          <div class="weekgrid">
+            <div class="hcell"></div>
+            <div class="hcell">א׳<span class="dnum">27</span></div><div class="hcell">ב׳<span class="dnum">28</span></div><div class="hcell">ג׳<span class="dnum">29</span></div><div class="hcell">ד׳<span class="dnum">30</span></div><div class="hcell">ה׳<span class="dnum">31</span></div><div class="hcell">ו׳<span class="dnum">1</span></div>
+            <div class="hourlabel">09:00</div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')"><span class="who">דנה כהן</span> · המשך</div></div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt block">חסום · לימודים</div></div>
+              <div class="tcell"><div class="appt tuina" onclick="showScreen('a_edit')"><span class="who">אבי ר׳</span> · טווינא</div></div>
+              <div class="tcell"></div>
+            <div class="hourlabel">10:00</div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt consult" onclick="showScreen('a_edit')"><span class="who">רות פ׳</span> · ייעוץ</div></div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt block">חסום · לימודים</div></div>
+              <div class="tcell"></div>
+              <div class="tcell"></div>
+            <div class="hourlabel">11:00</div>
+              <div class="tcell"></div><div class="tcell"></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')"><span class="who">משה ד׳</span> · קצר</div></div>
+              <div class="tcell"></div><div class="tcell"></div><div class="tcell closed"></div>
+            <div class="hourlabel">12:00</div>
+              <div class="tcell"></div><div class="tcell"></div><div class="tcell"></div>
+              <div class="tcell"></div><div class="tcell"></div><div class="tcell closed"></div>
+            <div class="hourlabel">16:00</div>
+              <div class="tcell closed"></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')"><span class="who">נועה ש׳</span> · המשך</div></div>
+              <div class="tcell"></div><div class="tcell"></div><div class="tcell"></div><div class="tcell closed"></div>
+          </div>
+          <div class="note">גרירת תור מעבירה אותו למשבצת חדשה עם בדיקת זמינות בשרת ואישור לפני שמירה.</div>
+        `),
+        'Flow 8 · <b>יומן שבועי (RTL)</b>');
+
+      screens.a_edit = () => A.desktop('https://admin.qibook.example/appointments/new',
+        A.adminShell('cal', `
+          <div class="admin-topbar"><h2 class="h2">תור חדש</h2><div class="who"><div class="avatar">ר</div></div></div>
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1.4;display:flex;flex-direction:column;gap:12px;">
+              <div class="card">
+                <div class="label">מטופל</div><div class="field">דנה כהן · 050-•••-••27 <span class="flag">חיפוש</span></div>
+                <div class="label">סוג טיפול</div><div class="field">טיפול המשך · 60 דק׳ <span class="flag">▾</span></div>
+                <div class="row">
+                  <div style="flex:1;"><div class="label">תאריך</div><div class="field">28.7.2026</div></div>
+                  <div style="flex:1;"><div class="label">שעה</div><div class="field">10:00</div></div>
+                </div>
+                <div class="label">ערוצי הודעה</div>
+                <div class="row" style="gap:8px;"><span class="pill">WhatsApp</span><span class="pill">Push</span><span class="pill muted">דוא״ל</span></div>
+              </div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:12px;">
+              <div class="card">
+                <span class="pill">בדיקת זמינות בשרת</span>
+                <div class="checks" style="margin-top:6px;">
+                  <div class="checkrow"><span class="dot ok">✓</span> אין חפיפה עם תור קיים</div>
+                  <div class="checkrow"><span class="dot ok">✓</span> בתוך שעות הפעילות</div>
+                  <div class="checkrow"><span class="dot ok">✓</span> מרווח (buffer) נשמר</div>
+                  <div class="checkrow"><span class="dot warn">!</span> קרוב לחסימת ״לימודים״</div>
+                </div>
+              </div>
+              <div class="note">השמירה מתבצעת עם נעילה למניעת הזמנה כפולה (double-booking).</div>
+              <button class="btn" onclick="showScreen('a_calendar')">שמירת התור</button>
+              <button class="btn ghost auto" onclick="showScreen('a_calendar')">ביטול</button>
+            </div>
+          </div>
+        `),
+        'Flow 8 · <b>יצירת / עריכת תור</b>');
+
+      screens.a_block = () => A.desktop('https://admin.qibook.example/availability/block',
+        A.adminShell('avail', `
+          <div class="admin-topbar"><h2 class="h2">זמינות · חסימת זמן</h2><div class="who"><div class="avatar">ר</div></div></div>
+          <div class="row" style="align-items:flex-start;">
+            <div class="card" style="flex:1;">
+              <span class="card-title">חסימת תאריכים / שעות</span>
+              <div class="label">סוג</div>
+              <div class="row" style="gap:8px;"><span class="pill">יום שלם</span><span class="pill muted">טווח שעות</span><span class="pill muted">חוזר שבועי</span></div>
+              <div class="row">
+                <div style="flex:1;"><div class="label">מתאריך</div><div class="field">3.8.2026</div></div>
+                <div style="flex:1;"><div class="label">עד תאריך</div><div class="field">5.8.2026</div></div>
+              </div>
+              <div class="label">סיבה פנימית (לא מוצגת למטופלים)</div>
+              <div class="field placeholder">לימודים / חופשה</div>
+              <button class="btn" style="margin-top:10px;" onclick="showScreen('a_calendar')">שמירת חסימה</button>
+            </div>
+            <div class="card" style="flex:1;">
+              <span class="pill muted">איך זה נראה למטופל</span>
+              <div class="note" style="margin-top:6px;">בזמן חסום המטופל רואה ״לא זמין״ בלבד — הסיבה הפנימית לעולם אינה נחשפת.</div>
+              <div class="slots" style="margin-top:10px;">
+                <div class="slot gone">09:00</div><div class="slot gone">10:00</div><div class="slot gone">11:00</div>
+              </div>
+              <span class="card-title" style="margin-top:12px;">שעות פעילות חריגות</span>
+              <div class="sub">ניתן להגדיר פתיחה חד-פעמית מחוץ למתכונת הרגילה.</div>
+            </div>
+          </div>
+        `),
+        'Flow 10 · <b>חסימת תאריכים ושעות</b>');
+
+      /* ---------- Design System ---------- */
+      screens.ds_overview = () => `
+        <div class="ds">
+          <div class="panel">
+            <h2>מותג · Brand</h2>
+            <div class="panel-sub">כיוון: רגוע, נקי, מקצועי ומינימלי. ללא דימויים או הבטחות רפואיות.</div>
+            <div class="logo-lockup"><span>${LOGO(56,'#124E45','#3E9C8D')}</span><span class="wm">QiBook</span></div>
+            <div class="logo-variants">
+              <div class="logo-tile">${LOGO(44,'#124E45','#3E9C8D')}</div>
+              <div class="logo-tile dark">${LOGO(44,'#ffffff','#6FBAAD')}</div>
+              <div class="logo-tile mono">${LOGO(44,'#4E4739','#8C8271')}</div>
+            </div>
+            <div class="principles" style="margin-top:18px;">
+              <div class="principle"><b>איזון</b><span>סמל ה-״אנסו״ (משיכת מכחול) מייצג זרימה ואיזון — Qi.</span></div>
+              <div class="principle"><b>ספר פתוח</b><span>קיפול הספר במרכז מסמל ״book״ — יומן והזמנה.</span></div>
+              <div class="principle"><b>פרטיות תחילה</b><span>אין סמלי מחט/רפואה. שום מידע קליני בממשק.</span></div>
+              <div class="principle"><b>RTL מלא</b><span>עברית כברירת מחדל, פריסה לוגית דו-כיוונית.</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>צבעים · Color</h2>
+            <div class="panel-sub">Primary "Qi teal" + נייטרל חמים "stone" + accent חול. כל צמד טקסט/רקע עומד ב-WCAG AA.</div>
+            <div class="swatches">
+              ${['50','100','200','300','400','500','600','700','800','900'].map(s => `
+                <div class="swatch"><div class="chip" style="background:var(--primary-${s})"></div><div class="meta"><b>primary ${s}</b><code>${getComputedStyle(document.documentElement).getPropertyValue('--primary-'+s).trim()}</code></div></div>`).join('')}
+            </div>
+            <div class="swatches" style="margin-top:12px;">
+              ${['50','100','200','300','400','500','600','700','800','900'].map(s => `
+                <div class="swatch"><div class="chip" style="background:var(--stone-${s})"></div><div class="meta"><b>stone ${s}</b><code>${getComputedStyle(document.documentElement).getPropertyValue('--stone-'+s).trim()}</code></div></div>`).join('')}
+            </div>
+            <div class="swatches" style="margin-top:12px;">
+              <div class="swatch"><div class="chip" style="background:var(--accent-400)"></div><div class="meta"><b>accent</b><code>#C98A2B</code></div></div>
+              <div class="swatch"><div class="chip" style="background:var(--success)"></div><div class="meta"><b>success</b><code>#2E7D5B</code></div></div>
+              <div class="swatch"><div class="chip" style="background:var(--warning)"></div><div class="meta"><b>warning</b><code>#B7791F</code></div></div>
+              <div class="swatch"><div class="chip" style="background:var(--danger)"></div><div class="meta"><b>danger</b><code>#B4372A</code></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>טיפוגרפיה · Type</h2>
+            <div class="panel-sub">Rubik לכותרות · Assistant לגוף הטקסט. תמיכה מלאה בעברית ולטינית.</div>
+            <div class="type-row"><span class="tag">display / 3xl</span><span style="font-family:var(--font-display);font-size:36px;font-weight:700;">קליניקה רגועה</span></div>
+            <div class="type-row"><span class="tag">display / 2xl</span><span style="font-family:var(--font-display);font-size:28px;font-weight:600;">ניהול תורים חכם</span></div>
+            <div class="type-row"><span class="tag">display / xl</span><span style="font-family:var(--font-display);font-size:22px;font-weight:600;">התור הקרוב שלך</span></div>
+            <div class="type-row"><span class="tag">body / md</span><span style="font-size:16px;">טקסט גוף רגיל — קריא, נעים ומאוזן. Body text sample.</span></div>
+            <div class="type-row"><span class="tag">body / sm · muted</span><span style="font-size:13px;color:var(--muted);">טקסט משני והערות</span></div>
+            <div class="type-row"><span class="tag">mono</span><span style="font-family:var(--font-mono);font-size:15px;">10:00–11:00 · +972</span></div>
+          </div>
+
+          <div class="panel">
+            <h2>רכיבים · Components</h2>
+            <div class="panel-sub">כפתורים, שדות, תגיות, כרטיסים ומצבי מערכת.</div>
+            <div class="demo-grid" style="margin-bottom:14px;">
+              <button class="btn auto">ראשי</button>
+              <button class="btn secondary auto">משני</button>
+              <button class="btn ghost auto">שקוף</button>
+              <button class="btn danger auto">מסוכן</button>
+              <button class="btn outline-danger auto">ביטול</button>
+              <button class="btn sm auto">קטן</button>
+            </div>
+            <div class="demo-grid" style="margin-bottom:14px;">
+              <span class="pill">ברירת מחדל</span>
+              <span class="pill ok">מאושר</span>
+              <span class="pill warn">ממתין</span>
+              <span class="pill danger">בוטל</span>
+              <span class="pill muted">הושלם</span>
+            </div>
+            <div class="demo-grid" style="align-items:stretch;">
+              <div style="width:230px;"><div class="label">שדה קלט</div><div class="field placeholder">הקלד כאן…</div></div>
+              <div class="card" style="width:230px;"><span class="pill">כרטיס</span><span class="card-title">כותרת כרטיס</span><span class="sub">טקסט תיאור משני</span></div>
+              <div style="width:200px;"><div class="otp"><div class="cell">4</div><div class="cell">1</div><div class="cell active">|</div><div class="cell"></div></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>נגישות · Accessibility (WCAG 2.1 AA)</h2>
+            <div class="principles">
+              <div class="principle"><b>ניגודיות</b><span>יחס ≥ 4.5:1 לטקסט, ≥ 3:1 לרכיבי UI וגדול.</span></div>
+              <div class="principle"><b>יעד מגע</b><span>מינימום 44×44px לכל אלמנט אינטראקטיבי.</span></div>
+              <div class="principle"><b>מיקוד גלוי</b><span>טבעת מיקוד ברורה בכל שדה וכפתור (מקלדת).</span></div>
+              <div class="principle"><b>לא רק צבע</b><span>סטטוסים מסומנים גם בטקסט/אייקון, לא בצבע בלבד.</span></div>
+              <div class="principle"><b>תנועה מופחתת</b><span>כיבוד prefers-reduced-motion.</span></div>
+              <div class="principle"><b>קורא מסך</b><span>מבנה סמנטי, תוויות ומצבי aria.</span></div>
+            </div>
+          </div>
+        </div>`;
+
+      /* =====================================================================
+         Navigation
+         ===================================================================== */
+      const INDEX = {
+        ds: [
+          { g: 'מערכת עיצוב', items: [['', 'סקירה כללית', 'ds_overview']] },
+        ],
+        patient: [
+          { g: 'כניסה', items: [['1', 'טלפון', 'p_phone'], ['1', 'OTP', 'p_otp'], ['1', 'הסכמות', 'p_legal']] },
+          { g: 'בית ותורים', items: [['2', 'בית', 'p_home'], ['2', 'התורים שלי', 'p_upcoming']] },
+          { g: 'הזמנה', items: [['3', 'בחירת טיפול', 'p_treatment'], ['4', 'תאריך', 'p_date'], ['4', 'שעה', 'p_time'], ['5', 'סיכום', 'p_summary'], ['5', 'אישור', 'p_confirmed']] },
+          { g: 'ניהול תור', items: [['6', 'פרטי תור', 'p_details'], ['6', 'שינוי מועד', 'p_reschedule']] },
+          { g: 'רשימת המתנה', items: [['9', 'הצטרפות', 'p_waitlist'], ['9', 'הצעת תור', 'p_offer']] },
+          { g: 'פרופיל', items: [['7', 'פרופיל', 'p_profile'], ['7', 'העדפות תקשורת', 'p_prefs']] },
+        ],
+        admin: [
+          { g: 'כניסה', items: [['8', 'כניסת מנהל', 'a_login'], ['8', 'MFA', 'a_mfa']] },
+          { g: 'ניהול', items: [['8', 'לוח בקרה', 'a_dashboard'], ['8', 'יומן שבועי', 'a_calendar'], ['8', 'יצירת/עריכת תור', 'a_edit']] },
+          { g: 'זמינות', items: [['10', 'חסימת זמן', 'a_block']] },
+        ],
+      };
+
+      let audience = 'patient';
+      let current = 'p_phone';
+
+      function setAudience(a) {
+        audience = a;
+        document.getElementById('tab-ds').classList.toggle('active', a === 'ds');
+        document.getElementById('tab-patient').classList.toggle('active', a === 'patient');
+        document.getElementById('tab-admin').classList.toggle('active', a === 'admin');
+        renderIndex();
+        const first = INDEX[a][0].items[0][2];
+        showScreen(first);
+      }
+
+      function renderIndex() {
+        const nav = document.getElementById('index');
+        nav.innerHTML = INDEX[audience].map(group => `
+          <div class="group-title">${group.g}</div>
+          ${group.items.map(([num, label, id]) => `
+            <a class="item ${id === current ? 'active' : ''}" onclick="showScreen('${id}')">
+              ${num ? `<span class="num">${num}</span>` : ''}<span>${label}</span>
+            </a>`).join('')}
+        `).join('');
+      }
+
+      function showScreen(id) {
+        current = id;
+        // Switch audience if the screen belongs to another group.
+        const a = id.startsWith('a_') ? 'admin' : id.startsWith('ds_') ? 'ds' : 'patient';
+        if (a !== audience) { setAudience(a); return; }
+        document.getElementById('stage').innerHTML = screens[id] ? screens[id]() : '';
+        renderIndex();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function openCancel() {
+        const root = document.getElementById('modal-root');
+        root.className = 'modal-overlay show';
+        root.innerHTML = `
+          <div class="modal">
+            <h3>ביטול התור</h3>
+            <div class="card"><span class="card-title">טיפול המשך · 60 דק׳</span><span class="sub">יום ג׳, 28.7 · 10:00</span></div>
+            <div class="note">הביטול בזמן (מעל 24 שעות) — ללא חיוב. הרשומה אינה נמחקת; הסטטוס משתנה ל״בוטל״ ונרשם ביומן ביקורת.</div>
+            <div class="label">סיבה (אופציונלי)</div><div class="field placeholder">—</div>
+            <button class="btn danger" onclick="closeModal();showScreen('p_home')">אישור ביטול</button>
+            <button class="btn ghost" onclick="closeModal()">חזרה</button>
+          </div>`;
+        root.onclick = (e) => { if (e.target === root) closeModal(); };
+      }
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        root.className = 'modal-overlay';
+        root.innerHTML = '';
+      }
+
+      // Boot
+      renderIndex();
+      showScreen('p_phone');
+    </script>
+  </body>
+</html>

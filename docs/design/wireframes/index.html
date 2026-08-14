@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QiBook — Low-Fidelity Wireframes (Phase 1.5)</title>
+    <style>
+      /* -------------------------------------------------------------------
+         WIREFRAME STYLES — intentionally grayscale and low-detail.
+         No brand colors, no final typography. The goal is to confirm flows,
+         layout, and content hierarchy before hi-fi visual design.
+         ------------------------------------------------------------------- */
+      :root {
+        --ink: #2b2b2b;
+        --muted: #6b6b6b;
+        --line: #c9c9c9;
+        --line-strong: #9a9a9a;
+        --fill: #f4f4f4;
+        --fill-2: #ececec;
+        --paper: #ffffff;
+        --accent: #444; /* placeholder for the future primary color */
+        --radius: 10px;
+        --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue',
+          Arial, 'Noto Sans Hebrew', sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--ink);
+        background: #e9e9e9;
+        line-height: 1.45;
+      }
+      a { color: inherit; }
+
+      /* App chrome */
+      header.app-bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 18px;
+        background: #1f1f1f;
+        color: #fff;
+      }
+      header.app-bar h1 { font-size: 15px; margin: 0; font-weight: 600; }
+      header.app-bar .tag {
+        font-size: 11px;
+        color: #cfcfcf;
+        border: 1px solid #555;
+        border-radius: 999px;
+        padding: 2px 10px;
+      }
+      header.app-bar .spacer { flex: 1; }
+      .seg {
+        display: inline-flex;
+        border: 1px solid #555;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .seg button {
+        background: transparent;
+        color: #ddd;
+        border: 0;
+        padding: 6px 14px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      .seg button.active { background: #fff; color: #1f1f1f; font-weight: 600; }
+
+      .layout { display: flex; align-items: flex-start; }
+
+      /* Sidebar index */
+      nav.index {
+        width: 260px;
+        flex: 0 0 260px;
+        background: #fafafa;
+        border-inline-start: 1px solid var(--line);
+        border-inline-end: 1px solid var(--line);
+        min-height: calc(100vh - 45px);
+        padding: 14px 0 40px;
+        position: sticky;
+        top: 45px;
+        max-height: calc(100vh - 45px);
+        overflow: auto;
+      }
+      nav.index .group-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        padding: 14px 18px 6px;
+      }
+      nav.index a.item {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        text-decoration: none;
+        font-size: 13px;
+        padding: 7px 18px;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      nav.index a.item .num {
+        font-size: 11px;
+        color: var(--muted);
+        min-width: 20px;
+      }
+      nav.index a.item:hover { background: var(--fill); }
+      nav.index a.item.active { background: var(--fill-2); font-weight: 600; }
+
+      main.stage {
+        flex: 1;
+        padding: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 26px;
+        align-content: flex-start;
+      }
+
+      .note {
+        width: 100%;
+        max-width: 760px;
+        font-size: 12.5px;
+        color: var(--muted);
+        background: #fff;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+      }
+      .note b { color: var(--ink); }
+
+      /* Device frames */
+      .phone {
+        width: 340px;
+        flex: 0 0 340px;
+        background: var(--paper);
+        border: 2px solid #333;
+        border-radius: 26px;
+        padding: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      }
+      .phone .status {
+        height: 18px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--muted);
+        padding: 0 8px 6px;
+      }
+      .screen-title {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .screen-title .en { font-size: 10px; color: #9a9a9a; }
+      .surface {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper);
+        min-height: 520px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .desktop {
+        width: 900px;
+        flex: 0 0 900px;
+        background: var(--paper);
+        border: 2px solid #333;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      }
+      .desktop .browserbar {
+        display: flex;
+        gap: 6px;
+        padding: 8px 12px;
+        background: #efefef;
+        border-bottom: 1px solid var(--line);
+        align-items: center;
+      }
+      .desktop .browserbar .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: #cfcfcf;
+      }
+      .desktop .browserbar .url {
+        flex: 1;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-size: 11px;
+        color: var(--muted);
+        padding: 3px 10px;
+        text-align: start;
+      }
+
+      /* Generic wireframe atoms */
+      .h { font-weight: 700; font-size: 18px; }
+      .h2 { font-weight: 600; font-size: 15px; }
+      .sub { color: var(--muted); font-size: 12.5px; }
+      .logoblock {
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; flex-direction: column; padding: 22px 0;
+      }
+      .logo-mark {
+        width: 64px; height: 64px; border-radius: 18px;
+        border: 2px dashed var(--line-strong);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted); font-size: 11px; text-align: center;
+      }
+      .field {
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        color: var(--muted);
+        background: #fff;
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .label { font-size: 12px; color: var(--ink); font-weight: 600; margin-bottom: -4px; }
+      .btn {
+        border: 1px solid #333;
+        background: #333;
+        color: #fff;
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 14px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn.secondary { background: #fff; color: #333; }
+      .btn.ghost { background: #fff; color: #333; border-style: dashed; }
+      .btn.danger { background: #fff; color: #333; border-color: var(--line-strong); }
+      .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+      .row { display: flex; gap: 10px; }
+      .row > * { flex: 1; }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        background: #fff;
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .card.selectable:hover { border-color: #333; cursor: pointer; }
+      .pill {
+        display: inline-block; font-size: 11px; color: var(--muted);
+        border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+      }
+      .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
+      .box { width: 16px; height: 16px; border: 1px solid var(--line-strong); border-radius: 4px; flex: 0 0 16px; margin-top: 1px; }
+      .box.req { border-color: #333; }
+      .ph-img {
+        border: 1px dashed var(--line-strong);
+        border-radius: 8px; min-height: 60px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted); font-size: 11px;
+      }
+      .spacer-v { flex: 1; }
+      .bottomnav {
+        display: flex; justify-content: space-around;
+        border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px;
+      }
+      .bottomnav div {
+        display: flex; flex-direction: column; align-items: center;
+        font-size: 10px; color: var(--muted); gap: 3px;
+      }
+      .bottomnav .ic { width: 22px; height: 22px; border: 1px solid var(--line-strong); border-radius: 6px; }
+      .bottomnav .on { color: #333; font-weight: 700; }
+      .bottomnav .on .ic { border-color: #333; }
+
+      .otp { display: flex; gap: 8px; justify-content: center; }
+      .otp .cell { width: 40px; height: 48px; border: 1px solid var(--line-strong); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+      /* Calendar (patient date picker + admin) */
+      .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .cal .dow { font-size: 10px; color: var(--muted); text-align: center; padding: 2px 0; }
+      .cal .day {
+        aspect-ratio: 1 / 1; border: 1px solid var(--line);
+        border-radius: 6px; display: flex; align-items: center; justify-content: center;
+        font-size: 12px; cursor: pointer; background: #fff;
+      }
+      .cal .day.off { color: #c0c0c0; background: #fafafa; }
+      .cal .day.sel { border-color: #333; background: #ececec; font-weight: 700; }
+      .cal .day.has::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: #333; position: relative; top: 12px; }
+
+      .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .slot { border: 1px solid var(--line-strong); border-radius: 8px; text-align: center; padding: 9px 0; font-size: 13px; cursor: pointer; background: #fff; }
+      .slot.gone { color: #bdbdbd; text-decoration: line-through; border-style: dashed; cursor: not-allowed; }
+      .slot.sel { background: #333; color: #fff; }
+
+      /* Admin */
+      .admin-shell { display: flex; min-height: 560px; }
+      .admin-side { width: 180px; flex: 0 0 180px; border-inline-end: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 4px; background: #fafafa; }
+      .admin-side .navi { font-size: 12.5px; padding: 8px 10px; border-radius: 6px; color: var(--ink); }
+      .admin-side .navi.on { background: #ececec; font-weight: 700; }
+      .admin-main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+      .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .toolbar .spacer { flex: 1; }
+      .weekgrid { display: grid; grid-template-columns: 48px repeat(6, 1fr); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+      .weekgrid .hcell { border-bottom: 1px solid var(--line); border-inline-start: 1px solid var(--line); font-size: 11px; padding: 6px; text-align: center; color: var(--muted); background: #f7f7f7; }
+      .weekgrid .tcell { border-bottom: 1px solid #eee; border-inline-start: 1px solid var(--line); height: 34px; font-size: 10px; color: #b5b5b5; padding: 2px 4px; position: relative; }
+      .weekgrid .hourlabel { font-size: 10px; color: var(--muted); padding: 2px 4px; border-bottom: 1px solid #eee; text-align: center; }
+      .appt { position: absolute; inset: 2px; border-radius: 5px; border: 1px solid #333; background: #ececec; font-size: 10px; padding: 2px 4px; overflow: hidden; }
+      .appt.block { background: repeating-linear-gradient(45deg, #f0f0f0, #f0f0f0 4px, #e0e0e0 4px, #e0e0e0 8px); border-style: dashed; color: var(--muted); }
+
+      .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .kpi .card b { font-size: 20px; }
+
+      table.wf { width: 100%; border-collapse: collapse; font-size: 12px; }
+      table.wf th, table.wf td { border: 1px solid var(--line); padding: 6px 8px; text-align: start; }
+      table.wf th { background: #f7f7f7; color: var(--muted); font-weight: 600; }
+
+      .hidden { display: none !important; }
+      .modal-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+        display: flex; align-items: center; justify-content: center; z-index: 50;
+      }
+      .modal {
+        width: 360px; background: #fff; border-radius: 12px; padding: 18px;
+        border: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 12px;
+      }
+      .legend {
+        width: 100%; max-width: 760px; font-size: 12px; color: var(--muted);
+        display: flex; gap: 18px; flex-wrap: wrap;
+      }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; }
+      .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-strong); }
+    </style>
+  </head>
+  <body>
+    <header class="app-bar">
+      <h1>QiBook</h1>
+      <span class="tag">Phase 1.5 · Low-Fidelity Wireframes</span>
+      <span class="spacer"></span>
+      <div class="seg" role="tablist" aria-label="Audience">
+        <button id="tab-patient" class="active" onclick="setAudience('patient')">אפליקציית מטופל</button>
+        <button id="tab-admin" onclick="setAudience('admin')">ממשק מנהל</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="index" id="index"></nav>
+      <main class="stage" id="stage"></main>
+    </div>
+
+    <script>
+      /* =====================================================================
+         Screen registry. Each screen is a function returning HTML. Navigation
+         is done by showScreen(id). Buttons inside screens call showScreen to
+         demonstrate the clickable flow. Content is Hebrew (user-facing);
+         small English captions are reviewer annotations only.
+         ===================================================================== */
+
+      const A = {}; // atoms/helpers
+
+      A.phone = (titleHe, titleEn, inner, opts = {}) => `
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>QiBook</span></div>
+          <div class="screen-title"><span>${titleHe}</span><span class="en">${titleEn}</span></div>
+          <div class="surface">${inner}</div>
+        </div>`;
+
+      A.desktop = (url, inner) => `
+        <div class="desktop">
+          <div class="browserbar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span class="url">${url}</span></div>
+          ${inner}
+        </div>`;
+
+      A.nav = (active) => `
+        <div class="spacer-v"></div>
+        <div class="bottomnav">
+          <div class="${active === 'home' ? 'on' : ''}" onclick="showScreen('p_home')"><div class="ic"></div>בית</div>
+          <div class="${active === 'appts' ? 'on' : ''}" onclick="showScreen('p_upcoming')"><div class="ic"></div>תורים</div>
+          <div class="${active === 'book' ? 'on' : ''}" onclick="showScreen('p_treatment')"><div class="ic"></div>הזמנה</div>
+          <div class="${active === 'profile' ? 'on' : ''}" onclick="showScreen('p_profile')"><div class="ic"></div>פרופיל</div>
+        </div>`;
+
+      A.adminShell = (active, main) => `
+        <div class="admin-shell">
+          <div class="admin-side">
+            <div class="h2" style="padding:4px 10px;">QiBook · מנהל</div>
+            <div class="navi ${active==='dash'?'on':''}" onclick="showScreen('a_dashboard')">לוח בקרה</div>
+            <div class="navi ${active==='cal'?'on':''}" onclick="showScreen('a_calendar')">יומן</div>
+            <div class="navi ${active==='patients'?'on':''}" onclick="showScreen('a_dashboard')">מטופלים</div>
+            <div class="navi ${active==='appt'?'on':''}" onclick="showScreen('a_edit')">תורים</div>
+            <div class="navi ${active==='avail'?'on':''}" onclick="showScreen('a_block')">זמינות</div>
+            <div class="navi" onclick="showScreen('a_dashboard')">הגדרות</div>
+            <div class="navi" onclick="showScreen('a_dashboard')">יומני ביקורת</div>
+            <div class="spacer-v"></div>
+            <div class="navi" onclick="showScreen('a_login')">יציאה</div>
+          </div>
+          <div class="admin-main">${main}</div>
+        </div>`;
+
+      /* ---------------------- PATIENT SCREENS ---------------------- */
+      const screens = {};
+
+      screens.p_splash = () => A.phone('פתיחה', 'Splash', `
+        <div class="logoblock spacer-v" style="justify-content:center;">
+          <div class="logo-mark">לוגו<br/>QiBook</div>
+          <div class="h">QiBook</div>
+          <div class="sub">ניהול תורים לקליניקה לרפואה סינית</div>
+        </div>
+        <div class="sub" style="text-align:center;">טוען…</div>
+        <button class="btn" onclick="showScreen('p_language')">המשך</button>`);
+
+      screens.p_language = () => A.phone('בחירת שפה', 'Language selection', `
+        <div class="h2">בחרו שפה</div>
+        <div class="card selectable" onclick="showScreen('p_phone')"><b>עברית</b><span class="sub">ברירת מחדל · RTL</span></div>
+        <div class="card selectable" onclick="showScreen('p_phone')"><b>English</b><span class="sub">Prepared for future</span></div>
+        <div class="note" style="margin-top:8px;">שפה נשמרת בפרופיל ומשמשת לכל התקשורת.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_phone')">המשך</button>`);
+
+      screens.p_phone = () => A.phone('הזנת טלפון', 'Phone entry', `
+        <div class="h2">התחברות</div>
+        <div class="sub">נשלח קוד חד-פעמי ב-SMS לאימות המספר.</div>
+        <div class="label">מספר טלפון נייד</div>
+        <div class="field">05_ ___ ____ <span class="pill">IL +972</span></div>
+        <div class="note">ללא חשיפה אם המספר קיים — הודעה זהה בכל מקרה (מניעת enumeration).</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_otp')">שליחת קוד</button>
+        <div class="sub" style="text-align:center;">בהמשך תתבקשו לאשר תנאים ומדיניות פרטיות.</div>`);
+
+      screens.p_otp = () => A.phone('אימות קוד', 'OTP verification', `
+        <div class="h2">הזינו את הקוד</div>
+        <div class="sub">שלחנו קוד בן 6 ספרות למספר ‎050‎-•••-••27.</div>
+        <div class="otp"><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div></div>
+        <div class="sub" style="text-align:center;">הקוד יפוג בעוד 04:59 · <b>שליחה חוזרת</b></div>
+        <div class="note">מגבלת ניסיונות + rate limiting. קוד לעולם לא נרשם בלוגים.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_register')">אימות</button>
+        <button class="btn secondary" onclick="showScreen('p_phone')">שינוי מספר</button>`);
+
+      screens.p_register = () => A.phone('הרשמה', 'Registration', `
+        <div class="h2">פרטים אישיים</div>
+        <div class="label">שם פרטי</div><div class="field">​</div>
+        <div class="label">שם משפחה</div><div class="field">​</div>
+        <div class="label">דוא״ל (אופציונלי)</div><div class="field">​</div>
+        <div class="sub">נאסף רק המידע ההכרחי למתן השירות.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_legal')">המשך</button>`);
+
+      screens.p_legal = () => A.phone('אישור מסמכים', 'Legal acceptance', `
+        <div class="h2">הסכמות</div>
+        <div class="chk"><div class="box req"></div><div>אני מאשר/ת את <b>תנאי השימוש</b> · חובה</div></div>
+        <div class="chk"><div class="box req"></div><div>קראתי את <b>מדיניות הפרטיות</b> · חובה</div></div>
+        <div class="chk"><div class="box"></div><div>קבלת הודעות שירות ב-<b>WhatsApp</b> · רשות</div></div>
+        <div class="chk"><div class="box"></div><div>קבלת <b>התראות Push</b> · רשות</div></div>
+        <div class="chk"><div class="box"></div><div>קבלת <b>דוא״ל שירות</b> · רשות</div></div>
+        <div class="chk"><div class="box"></div><div>דיוור שיווקי · רשות ונפרד</div></div>
+        <div class="note">אף תיבה אינה מסומנת מראש. כל הסכמה נשמרת עם גרסת מסמך, תאריך ומקור.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_home')">יצירת חשבון</button>`);
+
+      screens.p_home = () => A.phone('בית', 'Home', `
+        <div class="h2">שלום, דנה 👋</div>
+        <div class="card">
+          <span class="pill">התור הקרוב</span>
+          <b>טיפול המשך · 60 דק׳</b>
+          <span class="sub">יום ג׳, 28.7 · 10:00 · קליניקה מרכז</span>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn secondary" onclick="showScreen('p_details')">פרטים</button>
+            <button class="btn ghost" onclick="showScreen('p_reschedule')">שינוי מועד</button>
+          </div>
+        </div>
+        <button class="btn" onclick="showScreen('p_treatment')">קביעת תור חדש</button>
+        <div class="row">
+          <button class="btn secondary" onclick="showScreen('p_waitlist')">רשימת המתנה</button>
+          <button class="btn secondary" onclick="showScreen('p_history')">היסטוריה</button>
+        </div>
+        <div class="card"><span class="pill">עדכון</span><span class="sub">תזכורת לתור תישלח 24 שעות מראש.</span></div>
+        ${A.nav('home')}`);
+
+      screens.p_upcoming = () => A.phone('התורים שלי', 'Upcoming appointments', `
+        <div class="h2">תורים קרובים</div>
+        <div class="card selectable" onclick="showScreen('p_details')"><b>טיפול המשך · 60 דק׳</b><span class="sub">ג׳ 28.7 · 10:00</span><span class="pill">מאושר</span></div>
+        <div class="card selectable" onclick="showScreen('p_details')"><b>טווינא · 50 דק׳</b><span class="sub">ד׳ 13.8 · 17:00</span><span class="pill">ממתין לאישור הגעה</span></div>
+        <div class="h2" style="margin-top:8px;">היסטוריה</div>
+        <div class="card selectable" onclick="showScreen('p_history')"><b>ייעוץ ראשוני</b><span class="sub">1.6 · הושלם</span></div>
+        ${A.nav('appts')}`);
+
+      screens.p_history = () => A.phone('היסטוריית תורים', 'Appointment history', `
+        <div class="h2">היסטוריה</div>
+        <div class="card"><b>ייעוץ ראשוני · 90 דק׳</b><span class="sub">1.6.2026 · הושלם</span></div>
+        <div class="card"><b>טיפול המשך · 60 דק׳</b><span class="sub">15.5.2026 · הושלם</span></div>
+        <div class="card"><b>טיפול המשך · 60 דק׳</b><span class="sub">2.5.2026 · בוטל על ידי מטופל</span></div>
+        <div class="note">ללא מידע רפואי — סוג טיפול, מועד וסטטוס בלבד.</div>
+        ${A.nav('appts')}`);
+
+      screens.p_treatment = () => A.phone('בחירת טיפול', 'Choose treatment', `
+        <div class="h2">איזה טיפול?</div>
+        <div class="card selectable" onclick="showScreen('p_date')"><b>ייעוץ ראשוני</b><span class="sub">90 דק׳ · למטופלים חדשים</span></div>
+        <div class="card selectable" onclick="showScreen('p_date')"><b>טיפול המשך</b><span class="sub">60 דק׳</span></div>
+        <div class="card selectable" onclick="showScreen('p_date')"><b>טווינא</b><span class="sub">50 דק׳</span></div>
+        <div class="card selectable" onclick="showScreen('p_date')"><b>ייעוץ קצר</b><span class="sub">30 דק׳</span></div>
+        <div class="note">מוצגים רק טיפולים פעילים הניתנים להזמנה אונליין.</div>
+        ${A.nav('book')}`);
+
+      screens.p_date = () => A.phone('בחירת תאריך', 'Choose date', `
+        <div class="h2">בחרו תאריך</div>
+        <div class="screen-title"><span>יולי 2026</span><span class="en">‹ ›</span></div>
+        <div class="cal">
+          <div class="dow">א׳</div><div class="dow">ב׳</div><div class="dow">ג׳</div><div class="dow">ד׳</div><div class="dow">ה׳</div><div class="dow">ו׳</div><div class="dow">ש׳</div>
+          <div class="day off">‏‏‏‏ </div><div class="day">1</div><div class="day">2</div><div class="day has">3</div><div class="day off">4</div><div class="day off">5</div><div class="day has">6</div>
+          <div class="day has">7</div><div class="day">8</div><div class="day has">9</div><div class="day">10</div><div class="day off">11</div><div class="day off">12</div><div class="day has">13</div>
+          <div class="day has">14</div><div class="day sel" onclick="showScreen('p_time')">28</div><div class="day has">29</div><div class="day">30</div><div class="day">31</div><div class="day off"> </div><div class="day off"> </div>
+        </div>
+        <div class="note">ימים אפורים = סגור/חג/חסום. נקודה = יש זמינות.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_time')">המשך לבחירת שעה</button>
+        ${A.nav('book')}`);
+
+      screens.p_time = () => A.phone('בחירת שעה', 'Choose time', `
+        <div class="h2">יום ג׳, 28.7</div>
+        <div class="sub">טיפול המשך · 60 דק׳ · קליניקה מרכז</div>
+        <div class="slots">
+          <div class="slot" onclick="showScreen('p_summary')">09:00</div>
+          <div class="slot sel">10:00</div>
+          <div class="slot gone">11:00</div>
+          <div class="slot" onclick="showScreen('p_summary')">12:00</div>
+          <div class="slot gone">16:00</div>
+          <div class="slot" onclick="showScreen('p_summary')">17:00</div>
+        </div>
+        <div class="note">שעות תפוסות מסומנות. זמינות מחושבת בשרת (buffers, חסימות, יומן חיצוני).</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_summary')">המשך</button>
+        ${A.nav('book')}`);
+
+      screens.p_summary = () => A.phone('סיכום הזמנה', 'Booking summary', `
+        <div class="h2">אישור פרטי התור</div>
+        <div class="card"><b>טיפול המשך · 60 דק׳</b>
+          <span class="sub">יום ג׳, 28.7.2026 · 10:00–11:00</span>
+          <span class="sub">קליניקה מרכז · רח׳ הדוגמה 1</span>
+          <span class="sub">מחיר: ₪—— (אם הוגדר)</span>
+        </div>
+        <div class="card"><span class="pill">מדיניות ביטול</span><span class="sub">ניתן לבטל/לשנות עד 24 שעות לפני התור.</span></div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_confirmed')">אישור וקביעת התור</button>
+        <button class="btn secondary" onclick="showScreen('p_time')">חזרה</button>`);
+
+      screens.p_confirmed = () => A.phone('התור נקבע', 'Booking confirmation', `
+        <div class="logoblock"><div class="logo-mark">✓</div><div class="h2">התור נקבע בהצלחה</div></div>
+        <div class="card"><b>טיפול המשך · 60 דק׳</b><span class="sub">ג׳ 28.7 · 10:00 · קליניקה מרכז</span></div>
+        <button class="btn" onclick="showScreen('p_addcal')">הוספה ליומן</button>
+        <div class="row">
+          <button class="btn secondary" onclick="showScreen('p_details')">צפייה בתור</button>
+          <button class="btn secondary" onclick="showScreen('p_home')">לדף הבית</button>
+        </div>
+        <div class="note">אישור יישלח בערוצים המאושרים (WhatsApp/Push/דוא״ל).</div>`);
+
+      screens.p_addcal = () => A.phone('הוספה ליומן', 'Add to calendar', `
+        <div class="h2">הוספה ליומן</div>
+        <div class="card selectable"><b>Google Calendar</b><span class="sub">פתיחת אירוע</span></div>
+        <div class="card selectable"><b>Apple Calendar</b><span class="sub">קובץ ICS</span></div>
+        <div class="card selectable"><b>הורדת קובץ .ics</b></div>
+        <div class="note">כותרת אירוע כללית: ״תור בקליניקה״ — ללא פרטים רפואיים.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_home')">סיום</button>`);
+
+      screens.p_details = () => A.phone('פרטי תור', 'Appointment details', `
+        <div class="h2">טיפול המשך · 60 דק׳</div>
+        <div class="card"><span class="pill">מאושר</span>
+          <span class="sub">יום ג׳, 28.7.2026 · 10:00–11:00</span>
+          <span class="sub">קליניקה מרכז · רח׳ הדוגמה 1</span>
+        </div>
+        <button class="btn secondary" onclick="showScreen('p_addcal')">הוספה ליומן</button>
+        <button class="btn ghost">ניווט לקליניקה</button>
+        <div class="row">
+          <button class="btn secondary" onclick="showScreen('p_reschedule')">שינוי מועד</button>
+          <button class="btn danger" onclick="showScreen('p_cancel')">ביטול</button>
+        </div>
+        <button class="btn ghost" onclick="showScreen('p_contact')">יצירת קשר עם הקליניקה</button>
+        ${A.nav('appts')}`);
+
+      screens.p_reschedule = () => A.phone('שינוי מועד', 'Reschedule', `
+        <div class="h2">בחירת מועד חדש</div>
+        <div class="card"><span class="pill">מועד נוכחי</span><span class="sub">ג׳ 28.7 · 10:00</span></div>
+        <div class="sub">בחרו שעה חדשה זמינה:</div>
+        <div class="slots">
+          <div class="slot" onclick="showScreen('p_reschedule_confirm')">09:00</div>
+          <div class="slot" onclick="showScreen('p_reschedule_confirm')">12:00</div>
+          <div class="slot" onclick="showScreen('p_reschedule_confirm')">17:00</div>
+        </div>
+        <div class="note">המועד הישן נשמר עד לאישור המועד החדש (החלפה אטומית).</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_reschedule_confirm')">אישור מועד חדש</button>`);
+
+      screens.p_reschedule_confirm = () => A.phone('אישור שינוי', 'Reschedule confirmed', `
+        <div class="logoblock"><div class="logo-mark">✓</div><div class="h2">המועד עודכן</div></div>
+        <div class="card"><span class="sub">מ־ ג׳ 28.7 · 10:00</span><b>ל־ ג׳ 28.7 · 12:00</b></div>
+        <div class="note">היומן החיצוני עודכן והודעה נשלחה אליכם.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_home')">סיום</button>`);
+
+      screens.p_cancel = () => A.phone('ביטול תור', 'Cancel appointment', `
+        <div class="h2">ביטול תור</div>
+        <div class="card"><b>טיפול המשך · 60 דק׳</b><span class="sub">ג׳ 28.7 · 10:00</span></div>
+        <div class="card"><span class="pill">מדיניות ביטול</span><span class="sub">הביטול בזמן (מעל 24 שעות). ללא חיוב.</span></div>
+        <div class="label">סיבה (אופציונלי)</div><div class="field">​</div>
+        <div class="note">הרשומה לא נמחקת — הסטטוס משתנה ל״בוטל״ ונרשם ביומן ביקורת.</div>
+        <div class="spacer-v"></div>
+        <button class="btn danger" onclick="showScreen('p_cancel_done')">אישור ביטול</button>
+        <button class="btn secondary" onclick="showScreen('p_details')">חזרה</button>`);
+
+      screens.p_cancel_done = () => A.phone('התור בוטל', 'Cancelled', `
+        <div class="logoblock"><div class="logo-mark">✓</div><div class="h2">התור בוטל</div></div>
+        <div class="card"><span class="pill">רשימת המתנה</span><span class="sub">האם לפנות זמן זה למטופלים בהמתנה?</span></div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_home')">לדף הבית</button>`);
+
+      screens.p_waitlist = () => A.phone('רשימת המתנה', 'Waiting list', `
+        <div class="h2">הצטרפות לרשימת המתנה</div>
+        <div class="label">טיפול</div><div class="field">טיפול המשך · 60 דק׳ ▾</div>
+        <div class="label">טווח תאריכים</div><div class="field">28.7 – 15.8</div>
+        <div class="label">ימים מועדפים</div>
+        <div class="row"><span class="pill">א׳</span><span class="pill">ג׳</span><span class="pill">ה׳</span></div>
+        <div class="label">טווחי שעות</div><div class="field">בוקר · אחה״צ</div>
+        <div class="note">כשמתפנה תור מתאים תישלח הצעה עם זמן תפוגה; הראשון שמאשר מקבל.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_waitlist_done')">הצטרפות</button>`);
+
+      screens.p_waitlist_done = () => A.phone('הצעת תור', 'Waiting-list offer', `
+        <div class="h2">התפנה תור מתאים!</div>
+        <div class="card"><b>טיפול המשך · 60 דק׳</b><span class="sub">ה׳ 31.7 · 09:00</span><span class="pill">ההצעה תקפה 30 דק׳</span></div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_confirmed')">אישור התור</button>
+        <button class="btn secondary" onclick="showScreen('p_home')">ויתור</button>`);
+
+      screens.p_profile = () => A.phone('פרופיל', 'Profile', `
+        <div class="h2">הפרופיל שלי</div>
+        <div class="card"><b>דנה כהן</b><span class="sub">‎050‎-•••-••27 · dana@example.com</span><span class="pill">שפה: עברית</span></div>
+        <div class="card selectable" onclick="showScreen('p_prefs')">העדפות תקשורת ›</div>
+        <div class="card selectable" onclick="showScreen('p_privacy')">פרטיות והסכמות ›</div>
+        <div class="card selectable" onclick="showScreen('p_contact')">יצירת קשר עם הקליניקה ›</div>
+        <div class="card selectable" onclick="showScreen('p_legal_view')">מסמכים משפטיים ›</div>
+        ${A.nav('profile')}`);
+
+      screens.p_prefs = () => A.phone('העדפות תקשורת', 'Communication preferences', `
+        <div class="h2">איך נעדכן אתכם?</div>
+        <div class="chk"><div class="box"></div><div>WhatsApp — הודעות שירות</div></div>
+        <div class="chk"><div class="box"></div><div>התראות Push</div></div>
+        <div class="chk"><div class="box"></div><div>דוא״ל שירות</div></div>
+        <div class="chk"><div class="box"></div><div>דיוור שיווקי (נפרד)</div></div>
+        <div class="note">ניתן למשוך הסכמה בכל עת. משיכה נשמרת עם תאריך.</div>
+        <div class="spacer-v"></div>
+        <button class="btn" onclick="showScreen('p_profile')">שמירה</button>`);
+
+      screens.p_privacy = () => A.phone('פרטיות והסכמות', 'Privacy & consents', `
+        <div class="h2">הנתונים שלי</div>
+        <div class="card selectable" onclick="showScreen('p_legal_view')">היסטוריית הסכמות ›</div>
+        <div class="card selectable"><b>ייצוא מידע אישי</b><span class="sub">קבלת עותק קריא ומאובטח</span></div>
+        <div class="card selectable"><b>מחיקת חשבון</b><span class="sub">דורש אימות מחדש</span></div>
+        <div class="note">ייצוא/מחיקה דורשים אימות מחדש ונרשמים ביומן ביקורת.</div>
+        ${A.nav('profile')}`);
+
+      screens.p_legal_view = () => A.phone('מסמכים משפטיים', 'Legal documents', `
+        <div class="h2">מסמכים</div>
+        <div class="card selectable">תנאי שימוש <span class="sub">גרסה 1.0 · אושר 25.7</span></div>
+        <div class="card selectable">מדיניות פרטיות <span class="sub">גרסה 1.0 · אושר 25.7</span></div>
+        <div class="card selectable">מדיניות ביטולים</div>
+        <div class="card selectable">הצהרת נגישות</div>
+        ${A.nav('profile')}`);
+
+      screens.p_contact = () => A.phone('יצירת קשר', 'Contact the clinic', `
+        <div class="h2">יצירת קשר</div>
+        <div class="card"><b>קליניקה מרכז</b><span class="sub">רח׳ הדוגמה 1</span></div>
+        <button class="btn secondary">התקשרות</button>
+        <button class="btn secondary">WhatsApp</button>
+        <button class="btn ghost">ניווט (Waze/Maps)</button>
+        <div class="note">אין לשלוח מידע רפואי רגיש בהודעות.</div>
+        ${A.nav('profile')}`);
+
+      /* ---------------------- ADMIN SCREENS ---------------------- */
+
+      screens.a_login = () => A.desktop('https://admin.qibook.example/login', `
+        <div style="padding:40px; display:flex; justify-content:center;">
+          <div style="width:340px; display:flex; flex-direction:column; gap:12px;">
+            <div class="logoblock"><div class="logo-mark">לוגו</div><div class="h2">כניסת מנהל</div></div>
+            <div class="label">דוא״ל</div><div class="field">​</div>
+            <div class="label">סיסמה</div><div class="field">••••••••</div>
+            <button class="btn" onclick="showScreen('a_mfa')">כניסה</button>
+            <div class="sub" style="text-align:center;">שכחתי סיסמה</div>
+            <div class="note">אימות דו-שלבי (MFA) חובה · נעילה זמנית לאחר ניסיונות כושלים.</div>
+          </div>
+        </div>`);
+
+      screens.a_mfa = () => A.desktop('https://admin.qibook.example/login/mfa', `
+        <div style="padding:40px; display:flex; justify-content:center;">
+          <div style="width:340px; display:flex; flex-direction:column; gap:12px;">
+            <div class="h2">אימות דו-שלבי</div>
+            <div class="sub">הזינו את הקוד מאפליקציית האימות.</div>
+            <div class="otp"><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div><div class="cell">•</div></div>
+            <button class="btn" onclick="showScreen('a_dashboard')">אימות</button>
+            <div class="note">התראה על התחברות ממכשיר חדש. ניתן לנתק את כל ההתחברויות.</div>
+          </div>
+        </div>`);
+
+      screens.a_dashboard = () => A.desktop('https://admin.qibook.example/dashboard',
+        A.adminShell('dash', `
+          <div class="toolbar"><div class="h2">לוח בקרה</div><div class="spacer"></div><span class="sub">יום ג׳, 28.7.2026</span></div>
+          <div class="kpi">
+            <div class="card"><span class="sub">תורים היום</span><b>6</b></div>
+            <div class="card"><span class="sub">השבוע</span><b>23</b></div>
+            <div class="card"><span class="sub">שעות פנויות השבוע</span><b>11</b></div>
+            <div class="card"><span class="sub">התראות שנכשלו</span><b>1</b></div>
+          </div>
+          <div class="row" style="align-items:flex-start;">
+            <div class="card"><span class="pill">התור הבא</span><b>10:00 · דנה כהן</b><span class="sub">טיפול המשך · 60 דק׳</span>
+              <button class="btn secondary" onclick="showScreen('a_edit')">פתיחה</button></div>
+            <div class="card"><span class="pill">ביטולים אחרונים</span><span class="sub">יוסי ל׳ · אתמול 16:00</span><span class="sub">רינה מ׳ · אתמול 12:00</span></div>
+          </div>
+          <div class="card"><span class="pill">דורש טיפול</span>
+            <table class="wf"><tr><th>סוג</th><th>פרט</th><th>פעולה</th></tr>
+              <tr><td>בקשת שינוי מועד</td><td>אבי ר׳ · ה׳ 31.7</td><td>אישור/דחייה</td></tr>
+              <tr><td>רשימת המתנה</td><td>2 מועמדים · טווינא</td><td>שליחת הצעה</td></tr>
+              <tr><td>סנכרון יומן</td><td>אזהרת קונפליקט אחד</td><td>בדיקה</td></tr>
+            </table>
+          </div>`));
+
+      screens.a_calendar = () => A.desktop('https://admin.qibook.example/calendar',
+        A.adminShell('cal', `
+          <div class="toolbar">
+            <button class="btn secondary">יום</button>
+            <button class="btn">שבוע</button>
+            <button class="btn secondary">חודש</button>
+            <span class="sub">‹ 27.7 – 1.8 ›</span>
+            <div class="spacer"></div>
+            <button class="btn secondary">סינון: סוג טיפול ▾</button>
+            <button class="btn ghost" onclick="showScreen('a_block')">חסימת זמן</button>
+            <button class="btn" onclick="showScreen('a_edit')">תור חדש</button>
+          </div>
+          <div class="weekgrid">
+            <div class="hcell"></div><div class="hcell">א׳ 27</div><div class="hcell">ב׳ 28</div><div class="hcell">ג׳ 29</div><div class="hcell">ד׳ 30</div><div class="hcell">ה׳ 31</div><div class="hcell">ו׳ 1</div>
+            <div class="hourlabel">09:00</div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')">דנה כהן · המשך</div></div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt block">חסום · לימודים</div></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')">אבי ר׳ · טווינא</div></div>
+              <div class="tcell"></div>
+            <div class="hourlabel">10:00</div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')">רות פ׳ · ייעוץ</div></div>
+              <div class="tcell"></div>
+              <div class="tcell"><div class="appt block">חסום · לימודים</div></div>
+              <div class="tcell"></div>
+              <div class="tcell"></div>
+            <div class="hourlabel">11:00</div>
+              <div class="tcell"></div><div class="tcell"></div>
+              <div class="tcell"><div class="appt" onclick="showScreen('a_edit')">משה ד׳ · קצר</div></div>
+              <div class="tcell"></div><div class="tcell"></div>
+              <div class="tcell block" style="background:#f7f7f7;color:#bbb;">סגור</div>
+            <div class="hourlabel">12:00</div>
+              <div class="tcell"></div><div class="tcell"></div><div class="tcell"></div><div class="tcell"></div><div class="tcell"></div>
+              <div class="tcell block" style="background:#f7f7f7;color:#bbb;">סגור</div>
+          </div>
+          <div class="note">גרירה לשינוי מועד (עם אישור) · לחיצה על משבצת ריקה ליצירת תור · תבנית מלוכסנת = זמן חסום.</div>`));
+
+      screens.a_edit = () => A.desktop('https://admin.qibook.example/appointments/new',
+        A.adminShell('appt', `
+          <div class="toolbar"><div class="h2">יצירת / עריכת תור</div><div class="spacer"></div>
+            <button class="btn secondary" onclick="showScreen('a_calendar')">חזרה ליומן</button></div>
+          <div class="row" style="align-items:flex-start;">
+            <div class="card" style="flex:2;">
+              <div class="label">מטופל</div><div class="field">חיפוש לפי שם/טלפון… 🔍</div>
+              <div class="label">סוג טיפול</div><div class="field">טיפול המשך · 60 דק׳ ▾</div>
+              <div class="label">מיקום</div><div class="field">קליניקה מרכז ▾</div>
+              <div class="row">
+                <div style="flex:1"><div class="label">תאריך</div><div class="field">28.7.2026</div></div>
+                <div style="flex:1"><div class="label">שעה</div><div class="field">10:00</div></div>
+              </div>
+              <div class="label">הערה תפעולית (לא רפואית)</div><div class="field">״להתקשר לפני שינוי״</div>
+              <div class="chk"><div class="box"></div><div>דרוש אישור הגעה מהמטופל</div></div>
+            </div>
+            <div class="card" style="flex:1;">
+              <span class="pill">בדיקות שרת</span>
+              <span class="sub">✓ המשבצת פנויה</span>
+              <span class="sub">✓ אין חסימה/קונפליקט יומן</span>
+              <span class="sub">✓ מרווחי buffer נשמרים</span>
+              <span class="sub">✓ בתוך שעות פעילות</span>
+              <div class="label" style="margin-top:8px;">ערוצי הודעה</div>
+              <div class="chk"><div class="box"></div><div>WhatsApp</div></div>
+              <div class="chk"><div class="box"></div><div>Push</div></div>
+              <div class="chk"><div class="box"></div><div>דוא״ל</div></div>
+            </div>
+          </div>
+          <div class="toolbar"><div class="spacer"></div>
+            <button class="btn danger">ביטול תור</button>
+            <button class="btn" onclick="showScreen('a_calendar')">שמירה</button></div>
+          <div class="note">יצירה/עדכון מתבצעים בטרנזקציה אטומית עם מניעת חפיפה ברמת ה-DB.</div>`));
+
+      screens.a_block = () => A.desktop('https://admin.qibook.example/availability/block',
+        A.adminShell('avail', `
+          <div class="toolbar"><div class="h2">חסימת תאריכים ושעות</div><div class="spacer"></div>
+            <button class="btn secondary" onclick="showScreen('a_calendar')">חזרה ליומן</button></div>
+          <div class="row" style="align-items:flex-start;">
+            <div class="card" style="flex:2;">
+              <div class="label">כותרת פנימית</div><div class="field">חופשה / לימודים / אירוע…</div>
+              <div class="row">
+                <div style="flex:1"><div class="label">מתאריך/שעה</div><div class="field">30.7 · 09:00</div></div>
+                <div style="flex:1"><div class="label">עד תאריך/שעה</div><div class="field">30.7 · 13:00</div></div>
+              </div>
+              <div class="chk"><div class="box"></div><div>כל היום</div></div>
+              <div class="label">חזרתיות (אופציונלי)</div><div class="field">ללא ▾</div>
+              <div class="label">סיבה פנימית</div><div class="field">​</div>
+              <div class="label">סיבה ציבורית (אופציונלי)</div><div class="field">​</div>
+            </div>
+            <div class="card" style="flex:1;">
+              <span class="pill">פעולות מהירות</span>
+              <button class="btn secondary">חסימת יום שלם</button>
+              <button class="btn secondary">חסימת טווח ימים</button>
+              <button class="btn secondary">חופשה</button>
+              <button class="btn ghost" onclick="showScreen('a_exceptional')">פתיחת שעות חריגות</button>
+            </div>
+          </div>
+          <div class="note">כברירת מחדל הסיבה הפנימית אינה גלויה למטופלים — הם רואים ״לא זמין״ בלבד.</div>
+          <div class="toolbar"><div class="spacer"></div>
+            <button class="btn" onclick="showScreen('a_calendar')">שמירת חסימה</button></div>`));
+
+      screens.a_exceptional = () => A.desktop('https://admin.qibook.example/availability/exceptional',
+        A.adminShell('avail', `
+          <div class="toolbar"><div class="h2">פתיחת שעות חריגות</div><div class="spacer"></div>
+            <button class="btn secondary" onclick="showScreen('a_block')">חזרה</button></div>
+          <div class="card" style="max-width:520px;">
+            <div class="label">תאריך</div><div class="field">יום ו׳, 1.8.2026</div>
+            <div class="row">
+              <div style="flex:1"><div class="label">משעה</div><div class="field">08:00</div></div>
+              <div style="flex:1"><div class="label">עד שעה</div><div class="field">12:00</div></div>
+            </div>
+            <div class="label">סוגי טיפול זמינים</div><div class="field">המשך · טווינא ▾</div>
+            <div class="note">פתיחת זמן שבד״כ סגור (למשל יום שישי חד-פעמי / שעות ערב).</div>
+          </div>
+          <div class="toolbar"><div class="spacer"></div>
+            <button class="btn" onclick="showScreen('a_calendar')">שמירה</button></div>`));
+
+      /* ---------------------- INDEX / NAV ---------------------- */
+      const groups = {
+        patient: [
+          ['1', 'התחברות ו-OTP', 'Login & OTP', 'p_phone'],
+          ['·', 'פתיחה', 'Splash', 'p_splash'],
+          ['·', 'בחירת שפה', 'Language', 'p_language'],
+          ['·', 'אימות קוד', 'OTP', 'p_otp'],
+          ['·', 'הרשמה', 'Registration', 'p_register'],
+          ['·', 'אישור מסמכים', 'Legal', 'p_legal'],
+          ['2', 'בית', 'Home', 'p_home'],
+          ['·', 'תורים קרובים', 'Upcoming', 'p_upcoming'],
+          ['·', 'היסטוריה', 'History', 'p_history'],
+          ['3', 'בחירת טיפול', 'Choose treatment', 'p_treatment'],
+          ['4', 'בחירת תאריך', 'Choose date', 'p_date'],
+          ['·', 'בחירת שעה', 'Choose time', 'p_time'],
+          ['·', 'סיכום הזמנה', 'Summary', 'p_summary'],
+          ['5', 'אישור הזמנה', 'Confirmation', 'p_confirmed'],
+          ['·', 'הוספה ליומן', 'Add to calendar', 'p_addcal'],
+          ['6', 'פרטי תור', 'Details', 'p_details'],
+          ['·', 'שינוי מועד', 'Reschedule', 'p_reschedule'],
+          ['·', 'ביטול תור', 'Cancel', 'p_cancel'],
+          ['·', 'רשימת המתנה', 'Waiting list', 'p_waitlist'],
+          ['7', 'פרופיל', 'Profile', 'p_profile'],
+          ['·', 'העדפות תקשורת', 'Preferences', 'p_prefs'],
+          ['·', 'פרטיות והסכמות', 'Privacy', 'p_privacy'],
+          ['·', 'יצירת קשר', 'Contact', 'p_contact'],
+        ],
+        admin: [
+          ['·', 'כניסת מנהל', 'Admin login', 'a_login'],
+          ['·', 'אימות דו-שלבי', 'MFA', 'a_mfa'],
+          ['·', 'לוח בקרה', 'Dashboard', 'a_dashboard'],
+          ['8', 'יומן', 'Admin calendar', 'a_calendar'],
+          ['9', 'יצירה/עריכת תור', 'Create/edit appt', 'a_edit'],
+          ['10', 'חסימת תאריכים ושעות', 'Block dates & hours', 'a_block'],
+          ['·', 'שעות חריגות', 'Exceptional hours', 'a_exceptional'],
+        ],
+      };
+
+      let audience = 'patient';
+      let current = 'p_phone';
+
+      function renderIndex() {
+        const items = groups[audience];
+        const title = audience === 'patient' ? 'זרימות מטופל' : 'זרימות מנהל';
+        let html = `<div class="group-title">${title}</div>`;
+        for (const [num, he, en, id] of items) {
+          html += `<a class="item ${id === current ? 'active' : ''}" onclick="showScreen('${id}')">
+            <span class="num">${num}</span><span>${he}<br/><span class="en" style="font-size:10px;color:#9a9a9a">${en}</span></span></a>`;
+        }
+        document.getElementById('index').innerHTML = html;
+      }
+
+      function showScreen(id) {
+        current = id;
+        // Switch audience automatically if the screen belongs to the other set.
+        const inPatient = groups.patient.some((r) => r[3] === id);
+        audience = inPatient ? 'patient' : 'admin';
+        document.getElementById('tab-patient').classList.toggle('active', audience === 'patient');
+        document.getElementById('tab-admin').classList.toggle('active', audience === 'admin');
+        document.getElementById('stage').innerHTML = screens[id]();
+        renderIndex();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setAudience(a) {
+        audience = a;
+        current = a === 'patient' ? 'p_phone' : 'a_login';
+        document.getElementById('tab-patient').classList.toggle('active', a === 'patient');
+        document.getElementById('tab-admin').classList.toggle('active', a === 'admin');
+        showScreen(current);
+      }
+
+      // Initial render.
+      showScreen('p_splash');
+    </script>
+  </body>
+</html>

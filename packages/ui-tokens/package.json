@@ -1,0 +1,17 @@
+{
+  "name": "@qibook/ui-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design tokens for QiBook (expanded in Phase 1.5).",
+  "license": "UNLICENSED",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "jest --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}
