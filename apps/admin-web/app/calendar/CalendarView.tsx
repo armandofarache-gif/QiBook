@@ -65,7 +65,7 @@ export function CalendarView({ week }: { week: CalendarWeek }) {
           </button>
         </div>
         <span className="spacer" />
-        <BlockTimeButton variant="outline" label="חסימת זמן" />
+        <BlockTimeButton practitionerId={week.practitionerId} variant="outline" label="חסימת זמן" />
         <button className="btn btn-primary btn-sm" onClick={() => router.push('/appointments/new')}>
           ＋ תור חדש
         </button>
@@ -105,7 +105,7 @@ export function CalendarView({ week }: { week: CalendarWeek }) {
                             }
                           : undefined
                       }
-                      onClick={() => router.push('/appointments/new')}
+                      onClick={() => router.push(`/appointments/${appt.id}`)}
                     >
                       <span className="who">{appt.patientName}</span>
                       {appt.timeLabel} · {appt.treatmentName}

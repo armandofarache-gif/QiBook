@@ -72,8 +72,8 @@ export default async function DashboardPage() {
                 </div>
               </div>
               <div style={{ marginTop: 'var(--qb-space-4)' }}>
-                <Link href="/calendar" className="btn btn-ghost">
-                  מעבר ליומן
+                <Link href={`/appointments/${data.next.id}`} className="btn btn-ghost">
+                  פתיחת התור
                 </Link>
               </div>
             </>
@@ -120,7 +120,7 @@ export default async function DashboardPage() {
                     <td>{n.patientName}</td>
                     <td className="tabnums">{n.timeLabel}</td>
                     <td>
-                      <Link href="/calendar" className="btn btn-ghost">
+                      <Link href={`/appointments/${n.id}`} className="btn btn-ghost">
                         פתיחה
                       </Link>
                     </td>

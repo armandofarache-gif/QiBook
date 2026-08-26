@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { APP_CONFIG_KEY, type AppConfig } from '../config/app-config';
 import { RolesGuard } from './rbac';
 import { AuditLogService } from './audit/audit-log.service';
+import { AdminAuditController } from './audit/admin-audit.controller';
 import { SessionAuthGuard } from './guards/session-auth.guard';
 import { InMemoryRateLimiter, RATE_LIMITER } from './rate-limit/rate-limiter';
 import { OtpController } from './otp/otp.controller';
@@ -28,7 +29,7 @@ import { SessionService } from './sessions/session.service';
  * authorization (RolesGuard).
  */
 @Module({
-  controllers: [OtpController, AdminAuthController, SessionController],
+  controllers: [OtpController, AdminAuthController, SessionController, AdminAuditController],
   providers: [
     // Cross-cutting services.
     { provide: RATE_LIMITER, useClass: InMemoryRateLimiter },
