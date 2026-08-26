@@ -1,5 +1,5 @@
 import 'server-only';
-import { apiFetch } from './api';
+import { apiFetch, ApiError } from './api';
 
 /** Clinic operating timezone. All wall-clock placement is computed in this zone. */
 const TZ = 'Asia/Jerusalem';
@@ -29,6 +29,7 @@ export interface ApiAppointment {
   endAt: string;
   status: string;
   source: string;
+  operationalNote?: string;
 }
 
 export interface ApiTreatmentType {
@@ -113,7 +114,7 @@ function pad(value: number): string {
   return value.toString().padStart(2, '0');
 }
 
-function timeLabel(iso: string): string {
+export function timeLabel(iso: string): string {
   const z = zoned(new Date(iso));
   return `${pad(z.hour)}:${pad(z.minute)}`;
 }
@@ -203,6 +204,7 @@ export interface CalendarWeek {
   days: CalendarDay[];
   hours: string[];
   appointments: PlacedAppointment[];
+  practitionerId: string | null;
 }
 
 const BUSINESS_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
@@ -239,9 +241,10 @@ export async function getCalendarWeek(token: string, weekParam?: string): Promis
 
   const from = new Date(sundayMs - DAY_MS).toISOString();
   const to = new Date(sundayMs + 7 * DAY_MS).toISOString();
-  const [appointments, refs] = await Promise.all([
+  const [appointments, refs, practitioners] = await Promise.all([
     listAppointments(token, { from, to }),
     referenceData(token),
+    listPractitioners(token),
   ]);
 
   const hours = BUSINESS_HOURS.map((h) => `${pad(h)}:00`);
@@ -269,6 +272,7 @@ export async function getCalendarWeek(token: string, weekParam?: string): Promis
     days,
     hours,
     appointments: placed,
+    practitionerId: practitioners[0]?.id ?? null,
   };
 }
 
@@ -377,4 +381,379 @@ export async function getPatientsRoster(token: string): Promise<PatientRow[]> {
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'he'));
+}
+
+// --- Appointment detail ------------------------------------------------------
+
+export interface AppointmentDetail {
+  id: string;
+  status: string;
+  patientName: string;
+  patientPhone?: string;
+  treatmentName: string;
+  practitionerName: string;
+  dateLabel: string;
+  timeLabel: string;
+  endTimeLabel: string;
+  durationMinutes: number;
+  operationalNote?: string;
+  color?: string;
+}
+
+export async function getAppointmentDetail(
+  token: string,
+  id: string,
+): Promise<AppointmentDetail | null> {
+  let appt: ApiAppointment;
+  try {
+    appt = await apiFetch<ApiAppointment>(`/admin/appointments/${id}`, { token });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+
+  const [treatments, patients, practitioners] = await Promise.all([
+    listTreatmentTypes(token),
+    listPatients(token),
+    listPractitioners(token),
+  ]);
+  const treatment = new Map(treatments.map((t) => [t.id, t])).get(appt.treatmentTypeId);
+  const patient = new Map(patients.map((p) => [p.id, p])).get(appt.patientId);
+  const practitioner = new Map(practitioners.map((p) => [p.id, p])).get(appt.practitionerId);
+
+  return {
+    id: appt.id,
+    status: appt.status,
+    patientName: patientName(patient),
+    patientPhone: patient?.phone,
+    treatmentName: treatment?.name ?? 'טיפול',
+    practitionerName: practitioner?.displayName ?? '—',
+    dateLabel: dateLabel(appt.startAt),
+    timeLabel: timeLabel(appt.startAt),
+    endTimeLabel: timeLabel(appt.endAt),
+    durationMinutes: treatment?.durationMinutes ?? 0,
+    operationalNote: appt.operationalNote,
+    color: treatment?.calendarColor,
+  };
+}
+
+// --- Booking (new appointment) ----------------------------------------------
+
+export interface ApiSlot {
+  startAt: string;
+  endAt: string;
+}
+
+export interface ApiDaySlots {
+  date: string;
+  slots: ApiSlot[];
+}
+
+export function listAvailability(
+  token: string,
+  params: { practitionerId: string; treatmentTypeId: string; from: string; to: string },
+): Promise<ApiDaySlots[]> {
+  const query = new URLSearchParams(params).toString();
+  return apiFetch<ApiDaySlots[]>(`/availability?${query}`, { token });
+}
+
+export interface BookingReference {
+  patients: { id: string; name: string; phone?: string }[];
+  treatments: { id: string; label: string }[];
+  practitioners: { id: string; displayName: string }[];
+}
+
+export async function getBookingReference(token: string): Promise<BookingReference> {
+  const [patients, treatments, practitioners] = await Promise.all([
+    listPatients(token),
+    listTreatmentTypes(token),
+    listPractitioners(token),
+  ]);
+  return {
+    patients: patients
+      .map((p) => ({ id: p.id, name: patientName(p), phone: p.phone }))
+      .sort((a, b) => a.name.localeCompare(b.name, 'he')),
+    treatments: treatments.map((t) => ({
+      id: t.id,
+      label: `${t.name} · ${t.durationMinutes} דק׳`,
+    })),
+    practitioners: practitioners.map((p) => ({ id: p.id, displayName: p.displayName })),
+  };
+}
+
+// --- Availability (working hours & blocked periods) --------------------------
+
+export interface ApiAvailabilityBreak {
+  startTime: string;
+  endTime: string;
+}
+
+export interface ApiAvailabilityRule {
+  id: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  active: boolean;
+  breaks: ApiAvailabilityBreak[];
+}
+
+export interface ApiBlockedPeriod {
+  id: string;
+  title: string;
+  startAt: string;
+  endAt: string;
+  category: string;
+  internalReason?: string;
+}
+
+export function listAvailabilityRules(
+  token: string,
+  practitionerId: string,
+): Promise<ApiAvailabilityRule[]> {
+  return apiFetch<ApiAvailabilityRule[]>(
+    `/admin/practitioners/${practitionerId}/availability-rules`,
+    { token },
+  );
+}
+
+export function listBlockedPeriods(
+  token: string,
+  practitionerId: string,
+): Promise<ApiBlockedPeriod[]> {
+  return apiFetch<ApiBlockedPeriod[]>(`/admin/practitioners/${practitionerId}/blocked-periods`, {
+    token,
+  });
+}
+
+const WEEKDAY_NAMES_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+const BLOCK_CATEGORY_HE: Record<string, string> = {
+  vacation: 'חופשה',
+  illness: 'מחלה',
+  study: 'לימודים',
+  personal: 'אישי',
+  holiday: 'חג',
+  other: 'אחר',
+};
+
+export interface WeeklyDay {
+  day: string;
+  range: string;
+  open: boolean;
+}
+
+export interface BlockRow {
+  id: string;
+  title: string;
+  when: string;
+  category: string;
+}
+
+/** Split a rule's [start,end] window into segments around its breaks. */
+function ruleSegments(rule: ApiAvailabilityRule): string {
+  const breaks = [...rule.breaks].sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const segments: string[] = [];
+  let cursor = rule.startTime;
+  for (const brk of breaks) {
+    if (brk.startTime > cursor) segments.push(`${cursor} – ${brk.startTime}`);
+    cursor = brk.endTime;
+  }
+  if (rule.endTime > cursor) segments.push(`${cursor} – ${rule.endTime}`);
+  return segments.join(' · ');
+}
+
+/** Whether a UTC instant falls on local midnight (00:00) in the clinic zone. */
+function isLocalMidnight(iso: string): boolean {
+  const z = zoned(new Date(iso));
+  return z.hour === 0 && z.minute === 0;
+}
+
+function blockWhen(block: ApiBlockedPeriod): string {
+  const start = zoned(new Date(block.startAt));
+  const end = zoned(new Date(block.endAt));
+  const startDay = `${pad(start.day)}.${pad(start.month)}`;
+  const endDay = `${pad(end.day)}.${pad(end.month)}`;
+  const fullDay = isLocalMidnight(block.startAt) && isLocalMidnight(block.endAt);
+  if (fullDay) {
+    // An exclusive end at local midnight means the block covers up to the prior day.
+    const lastMs = new Date(block.endAt).getTime() - DAY_MS;
+    const last = zoned(new Date(lastMs));
+    const lastDay = `${pad(last.day)}.${pad(last.month)}`;
+    return startDay === lastDay ? `${startDay} · כל היום` : `${startDay} – ${lastDay} · כל היום`;
+  }
+  const startTime = `${pad(start.hour)}:${pad(start.minute)}`;
+  const endTime = `${pad(end.hour)}:${pad(end.minute)}`;
+  return startDay === endDay
+    ? `${startDay} · ${startTime} – ${endTime}`
+    : `${startDay} ${startTime} – ${endDay} ${endTime}`;
+}
+
+export interface AvailabilityOverview {
+  practitionerId: string | null;
+  weekly: WeeklyDay[];
+  blocks: BlockRow[];
+}
+
+export async function getAvailabilityOverview(token: string): Promise<AvailabilityOverview> {
+  const practitioners = await listPractitioners(token);
+  const practitionerId = practitioners[0]?.id ?? null;
+
+  if (!practitionerId) {
+    return {
+      practitionerId: null,
+      weekly: WEEKDAY_NAMES_HE.map((day) => ({ day, range: 'סגור', open: false })),
+      blocks: [],
+    };
+  }
+
+  const [rules, blocked] = await Promise.all([
+    listAvailabilityRules(token, practitionerId),
+    listBlockedPeriods(token, practitionerId),
+  ]);
+
+  const byDay = new Map<number, ApiAvailabilityRule[]>();
+  for (const rule of rules) {
+    if (!rule.active) continue;
+    const list = byDay.get(rule.dayOfWeek) ?? [];
+    list.push(rule);
+    byDay.set(rule.dayOfWeek, list);
+  }
+
+  const weekly: WeeklyDay[] = WEEKDAY_NAMES_HE.map((day, dow) => {
+    const dayRules = (byDay.get(dow) ?? []).sort((a, b) => a.startTime.localeCompare(b.startTime));
+    if (dayRules.length === 0) return { day, range: 'סגור', open: false };
+    return { day, range: dayRules.map(ruleSegments).filter(Boolean).join(' · '), open: true };
+  });
+
+  const nowMs = Date.now();
+  const blocks: BlockRow[] = blocked
+    .filter((b) => new Date(b.endAt).getTime() >= nowMs)
+    .sort((a, b) => a.startAt.localeCompare(b.startAt))
+    .map((b) => ({
+      id: b.id,
+      title: b.title,
+      when: blockWhen(b),
+      category: BLOCK_CATEGORY_HE[b.category] ?? b.category,
+    }));
+
+  return { practitionerId, weekly, blocks };
+}
+
+// --- Clinic settings ---------------------------------------------------------
+
+export interface ApiClinicSettings {
+  name: string;
+  address?: string;
+  phone?: string;
+  navigationUrl?: string;
+  logoUrl?: string;
+  timezone: string;
+  defaultLanguage: string;
+  cancellationPolicy?: string;
+  minBookingLeadMinutes: number;
+  maxAdvanceDays: number;
+  minCancelHours: number;
+  minRescheduleHours: number;
+  slotIntervalMinutes: number;
+}
+
+export function getClinicSettings(token: string): Promise<ApiClinicSettings> {
+  return apiFetch<ApiClinicSettings>('/admin/clinic-settings', { token });
+}
+
+// --- Audit log ---------------------------------------------------------------
+
+export interface ApiAuditLog {
+  id: string;
+  timestamp: string;
+  action: string;
+  actorId?: string;
+  actorName?: string;
+  entityType?: string;
+  entityId?: string;
+  metadata?: Record<string, string | number | boolean>;
+}
+
+const AUDIT_ACTION_HE: Record<string, string> = {
+  'otp.requested': 'בקשת קוד חד-פעמי',
+  'otp.verify.succeeded': 'אימות קוד הצליח',
+  'otp.verify.failed': 'אימות קוד נכשל',
+  'otp.rate_limited': 'הגבלת קצב קוד',
+  'admin.login.succeeded': 'כניסת מנהל הצליחה',
+  'admin.login.failed': 'כניסת מנהל נכשלה',
+  'admin.login.locked': 'חשבון מנהל ננעל',
+  'admin.mfa.succeeded': 'אימות דו-שלבי הצליח',
+  'admin.mfa.failed': 'אימות דו-שלבי נכשל',
+  'admin.mfa.enrolled': 'רישום אימות דו-שלבי',
+  'auth.new_device': 'התחברות ממכשיר חדש',
+  'session.created': 'התחברות נוצרה',
+  'session.revoked': 'התחברות בוטלה',
+  'session.revoked_all': 'כל ההתחברויות בוטלו',
+  'device.revoked': 'מכשיר נותק',
+  'data.exported': 'ייצוא נתונים',
+  'account.deletion.requested': 'בקשת מחיקת חשבון',
+  'account.deleted': 'חשבון נמחק',
+  'waiting_list.joined': 'הצטרפות לרשימת המתנה',
+  'waiting_list.left': 'עזיבת רשימת המתנה',
+  'waiting_list.offer.created': 'הצעת רשימת המתנה נוצרה',
+  'waiting_list.offer.accepted': 'הצעת רשימת המתנה התקבלה',
+  'waiting_list.offer.declined': 'הצעת רשימת המתנה נדחתה',
+  'waiting_list.offer.expired': 'הצעת רשימת המתנה פגה',
+  'legal.document.created': 'מסמך משפטי נוצר',
+  'legal.document.published': 'מסמך משפטי פורסם',
+  'legal.document.archived': 'מסמך משפטי הועבר לארכיון',
+};
+
+const AUDIT_ENTITY_HE: Record<string, string> = {
+  user: 'משתמש',
+  session: 'התחברות',
+  device: 'מכשיר',
+  appointment: 'תור',
+  waiting_list: 'רשימת המתנה',
+  legal_document: 'מסמך משפטי',
+};
+
+/** Category drives the badge tone in the audit table. */
+export type AuditTone = 'info' | 'accent' | 'danger';
+
+export interface AuditRow {
+  id: string;
+  when: string;
+  actor: string;
+  action: string;
+  tone: AuditTone;
+  detail: string;
+}
+
+function auditTone(action: string): AuditTone {
+  if (
+    action.endsWith('.failed') ||
+    action.endsWith('.locked') ||
+    action.endsWith('.rate_limited')
+  ) {
+    return 'danger';
+  }
+  if (action.startsWith('admin.') || action.startsWith('session.') || action.startsWith('auth.')) {
+    return 'accent';
+  }
+  return 'info';
+}
+
+function auditDetail(record: ApiAuditLog): string {
+  const parts: string[] = [];
+  if (record.entityType) parts.push(AUDIT_ENTITY_HE[record.entityType] ?? record.entityType);
+  if (record.metadata) parts.push(...Object.values(record.metadata).map(String));
+  return parts.join(' · ') || '—';
+}
+
+export async function getAuditLog(token: string): Promise<AuditRow[]> {
+  const records = await apiFetch<ApiAuditLog[]>('/admin/audit-logs?limit=200', { token });
+  return records.map((r) => ({
+    id: r.id,
+    when: `${dateLabel(r.timestamp)} ${timeLabel(r.timestamp)}`,
+    actor: r.actorName ?? (r.actorId ? 'משתמש' : 'מערכת'),
+    action: AUDIT_ACTION_HE[r.action] ?? r.action,
+    tone: auditTone(r.action),
+    detail: auditDetail(r),
+  }));
 }

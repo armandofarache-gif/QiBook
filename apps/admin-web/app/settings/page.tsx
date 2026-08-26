@@ -1,13 +1,25 @@
+import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/AppShell';
+import { getSessionToken } from '@/lib/session';
+import { getClinicSettings } from '@/lib/data';
+import { SettingsForm } from './SettingsForm';
 
-const TOGGLES = [
-  { label: 'התראות WhatsApp', desc: 'אישור, ביטול ושינוי מועד', on: true },
-  { label: 'תזכורות 24 שעות מראש', desc: 'נשלחות אוטומטית לפני התור', on: true },
-  { label: 'רשימת המתנה אוטומטית', desc: 'הצעת משבצות שהתפנו', on: true },
-  { label: 'סנכרון יומן חיצוני', desc: 'Google Calendar', on: false },
-];
+export const dynamic = 'force-dynamic';
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const token = getSessionToken();
+  if (!token) redirect('/login');
+
+  const settings = await getClinicSettings(token);
+
+  const policy = [
+    { label: 'הקדמה מינימלית להזמנה', value: `${settings.minBookingLeadMinutes} דקות` },
+    { label: 'טווח הזמנה מרבי מראש', value: `${settings.maxAdvanceDays} ימים` },
+    { label: 'ביטול עד', value: `${settings.minCancelHours} שעות לפני` },
+    { label: 'שינוי מועד עד', value: `${settings.minRescheduleHours} שעות לפני` },
+    { label: 'מרווח משבצות', value: `${settings.slotIntervalMinutes} דקות` },
+  ];
+
   return (
     <AppShell>
       <div className="stage-head">
@@ -15,41 +27,19 @@ export default function SettingsPage() {
       </div>
 
       <div className="grid grid-2">
-        <div className="card">
-          <div className="section-title">פרטי הקליניקה</div>
-          <div className="stack">
-            <div className="field">
-              <label htmlFor="clinic-name">שם הקליניקה</label>
-              <input id="clinic-name" defaultValue="קליניקה לרפואה סינית" />
-            </div>
-            <div className="field">
-              <label htmlFor="clinic-tz">אזור זמן</label>
-              <input id="clinic-tz" defaultValue="Asia/Jerusalem" dir="ltr" />
-            </div>
-            <div className="field">
-              <label htmlFor="clinic-lang">שפת ברירת מחדל</label>
-              <input id="clinic-lang" defaultValue="עברית" />
-            </div>
-            <button className="btn btn-primary">שמירה</button>
-          </div>
-        </div>
+        <SettingsForm settings={settings} />
 
         <div className="card">
-          <div className="section-title">התראות ואוטומציה</div>
-          {TOGGLES.map((t) => (
-            <div className="toggle" key={t.label}>
-              <div>
-                <div className="who">{t.label}</div>
-                <div className="meta">{t.desc}</div>
-              </div>
-              <span
-                className={t.on ? 'switch' : 'switch off'}
-                role="switch"
-                aria-checked={t.on}
-                aria-label={t.label}
-              />
+          <div className="section-title">מדיניות הזמנות</div>
+          {policy.map((p) => (
+            <div className="row" key={p.label}>
+              <span className="who">{p.label}</span>
+              <span className="meta tabnums">{p.value}</span>
             </div>
           ))}
+          <p className="note">
+            מדיניות ההזמנות מוגדרת ברמת המערכת ומשפיעה על חישוב המשבצות הפנויות.
+          </p>
         </div>
       </div>
     </AppShell>

@@ -660,6 +660,68 @@ button {
 .btn-outline:hover {
   background: var(--qb-color-surface-muted);
 }
+.btn-danger {
+  color: var(--qb-color-danger);
+  border-color: var(--qb-color-danger-soft);
+}
+.btn-danger:hover {
+  background: var(--qb-color-danger-soft);
+}
+
+/* ---------------------- Appointment detail ---------------------- */
+.detail-head {
+  margin-bottom: var(--qb-space-4);
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--qb-space-4) var(--qb-space-6);
+  margin: 0;
+}
+.detail-grid dt {
+  font-size: var(--qb-text-xs);
+  color: var(--qb-color-text-muted);
+  margin-bottom: var(--qb-space-1);
+}
+.detail-grid dd {
+  margin: 0;
+  font-size: var(--qb-text-md);
+  color: var(--qb-color-text-strong);
+  display: flex;
+  align-items: center;
+  gap: var(--qb-space-2);
+}
+.meta {
+  color: var(--qb-color-text-muted);
+  font-size: var(--qb-text-sm);
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--qb-radius-sm);
+  flex-shrink: 0;
+}
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--qb-space-3);
+}
+.cancel-form {
+  display: flex;
+  align-items: center;
+  gap: var(--qb-space-2);
+}
+.cancel-form input[type='text'] {
+  min-height: 36px;
+  padding: 0 var(--qb-space-3);
+  border: 1px solid var(--qb-color-border);
+  border-radius: var(--qb-radius-md);
+  background: var(--qb-color-surface);
+  color: var(--qb-color-text);
+  font-size: var(--qb-text-sm);
+}
+
 
 /* ---------------------- Weekly calendar ---------------------- */
 .weekgrid {
@@ -1029,10 +1091,113 @@ button {
   font-size: var(--qb-text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--qb-color-text);
+  background: var(--qb-color-surface);
+  cursor: pointer;
+}
+.slot:hover {
+  border-color: var(--qb-color-brand);
+}
+.slot.selected {
+  background: var(--qb-color-brand);
+  border-color: var(--qb-color-brand);
+  color: var(--qb-color-text-on-brand);
 }
 .slot.gone {
   color: var(--qb-color-text-subtle);
   background: var(--qb-color-surface-muted);
   text-decoration: line-through;
   border-style: dashed;
+}
+
+.field textarea {
+  font-family: inherit;
+  font-size: var(--qb-text-md);
+  padding: var(--qb-space-3) var(--qb-space-4);
+  color: var(--qb-color-text);
+  background: var(--qb-color-surface);
+  border: 1px solid var(--qb-color-border);
+  border-radius: var(--qb-radius-md);
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.field textarea:focus {
+  outline: none;
+  border-color: var(--qb-color-focus-ring);
+  box-shadow: var(--qb-shadow-focus);
+}
+
+.selected-patient {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qb-space-3);
+  min-height: 44px;
+  padding: 0 var(--qb-space-4);
+  border: 1px solid var(--qb-color-border);
+  border-radius: var(--qb-radius-md);
+  background: var(--qb-color-surface-muted);
+}
+
+.patient-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--qb-color-border);
+  border-radius: var(--qb-radius-md);
+}
+.patient-list li + li {
+  border-top: 1px solid var(--qb-color-border);
+}
+.patient-list li button {
+  appearance: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qb-space-3);
+  padding: var(--qb-space-3) var(--qb-space-4);
+  font-family: inherit;
+  font-size: var(--qb-text-md);
+  color: var(--qb-color-text);
+  text-align: start;
+}
+.patient-list li button:hover {
+  background: var(--qb-color-surface-muted);
+}
+.patient-list li.empty {
+  padding: var(--qb-space-3) var(--qb-space-4);
+  color: var(--qb-color-text-muted);
+  font-size: var(--qb-text-sm);
+}
+
+/* ---------------------- Availability blocks ---------------------- */
+.block-row {
+  align-items: center;
+}
+.block-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: var(--qb-space-2);
+  padding: 2px var(--qb-space-2);
+  border-radius: var(--qb-radius-pill);
+  background: var(--qb-color-surface-muted);
+  border: 1px solid var(--qb-color-border);
+  color: var(--qb-color-text-muted);
+  font-size: var(--qb-text-xs);
+  font-weight: 600;
+}
+.block-when {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qb-space-3);
+}
+.block-when .icon-btn {
+  width: 30px;
+  height: 30px;
+  font-size: var(--qb-text-sm);
 }

@@ -5,8 +5,10 @@ import { Role } from '@qibook/shared-types';
 import { APP_CONFIG_KEY, type AppConfig } from '../config/app-config';
 import { USER_REPOSITORY, type UserRepository } from '../auth/persistence/repositories';
 import {
+  AVAILABILITY_RULE_REPOSITORY,
   PRACTITIONER_REPOSITORY,
   TREATMENT_TYPE_REPOSITORY,
+  type AvailabilityRuleRepository,
   type PractitionerRepository,
   type TreatmentTypeRepository,
 } from '../clinic/repositories';
@@ -39,6 +41,8 @@ export class DevSeederService implements OnModuleInit {
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
     @Inject(PRACTITIONER_REPOSITORY) private readonly practitioners: PractitionerRepository,
     @Inject(TREATMENT_TYPE_REPOSITORY) private readonly treatments: TreatmentTypeRepository,
+    @Inject(AVAILABILITY_RULE_REPOSITORY)
+    private readonly availabilityRules: AvailabilityRuleRepository,
     @Inject(APPOINTMENT_REPOSITORY) private readonly appointments: AppointmentRepository,
     private readonly config: ConfigService,
   ) {}
@@ -61,6 +65,24 @@ export class DevSeederService implements OnModuleInit {
       createdAt: now,
       updatedAt: now,
     });
+
+    // Weekly working hours Sun–Thu 08:00–18:00 so the booking flow has real slots.
+    await Promise.all(
+      [0, 1, 2, 3, 4].map((dayOfWeek) =>
+        this.availabilityRules.create({
+          id: randomUUID(),
+          practitionerId: practitioner.id,
+          dayOfWeek,
+          startTime: '08:00',
+          endTime: '18:00',
+          maxConcurrent: 1,
+          active: true,
+          createdAt: now,
+          updatedAt: now,
+          breaks: [],
+        }),
+      ),
+    );
 
     const treatmentDefs = [
       { name: 'טווינא', durationMinutes: 60, calendarColor: '#1F7A6C' },
